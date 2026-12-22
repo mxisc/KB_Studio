@@ -1,0 +1,2027 @@
+<!doctype html>
+<html lang="en-US" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="kb-asset-version" content="__KB_ASSET_VERSION__">
+<title>KB Studio · Administration</title>
+<style data-page-style>
+  :root {
+    --bg: #f3f0f7; --surface: #ffffff; --surface-2: #f5f2fa; --sidebar-bg: #eee8f6; --hover: #e8e0f2;
+    --border: #ded6e9; --control-border: #857795;
+    --text: #261d34; --muted: #564963; --faint: #6b5e79;
+    --primary: #583795; --primary-weak: #e5d9f7;
+    --action: #6443ae; --action-hover: #53368f; --on-action: #ffffff;
+    --info: #245880; --info-weak: #e3eef9;
+    --success: #1b694f; --success-weak: #e4f3ea;
+    --warn: #845013; --warn-weak: #fff1d9;
+    --danger: #a32c4d; --danger-weak: #fae6ed;
+    --overlay: rgba(31,22,45,.44);
+    --shadow: 0 1px 2px rgba(34,22,51,.06), 0 12px 32px rgba(34,22,51,.12);
+    --shadow-sm: 0 1px 2px rgba(34,22,51,.06);
+    --focus-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+    --radius: 16px; --radius-sm: 10px; --sidebar: 172px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  :root[data-theme="dark"] {
+    --bg: #16121d; --surface: #211b2b; --surface-2: #2a2335; --sidebar-bg: #1c1726; --hover: #30283d;
+    --border: #41374e; --control-border: #857796;
+    --text: #f2edf8; --muted: #bcb0cc; --faint: #a899ba;
+    --primary: #c6b2ff; --primary-weak: #3b2d52;
+    --action: #ad96f6; --action-hover: #c4adff; --on-action: #211439;
+    --info: #9acdff; --info-weak: #22354d;
+    --success: #83d9ad; --success-weak: #19382f;
+    --warn: #f4c682; --warn-weak: #3b2b20;
+    --danger: #ffa1b7; --danger-weak: #402432;
+    --overlay: rgba(10,7,15,.66);
+    --shadow: 0 1px 2px rgba(9,6,15,.45), 0 16px 40px rgba(9,6,15,.42);
+    --shadow-sm: 0 1px 2px rgba(9,6,15,.42);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: var(--primary); text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--action); }
+  ::selection { background: var(--primary-weak); color: var(--text); }
+
+  /* login */
+  .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: radial-gradient(900px 560px at 10% 0%, var(--primary-weak), transparent 68%),
+      radial-gradient(720px 500px at 100% 100%, var(--info-weak), transparent 66%), var(--bg); }
+  .login-card { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow); padding: 34px 32px 28px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(145deg, var(--action), var(--action-hover)); color: var(--on-action); font-weight: 700; font-size: 18px; letter-spacing: -.5px; box-shadow: var(--shadow-sm); }
+  .brand-name { font-size: 17px; font-weight: 700; letter-spacing: -.2px; }
+  .language-select { width: auto; max-width: 170px; height: 34px; padding: 0 10px; border: 1px solid var(--control-border); border-radius: 9px; background: var(--surface); font-size: 12px; }
+  .login-card .language-select { margin-left: auto; }
+  .login-card h1 { font-size: 22px; margin: 26px 0 22px; letter-spacing: -.4px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 7px; }
+  .input, .select, .textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--control-border); border-radius: var(--radius-sm); padding: 9px 12px; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
+  .input, .select { height: 40px; padding: 0 12px; }
+  .select, body[data-page="admin"] .language-select {
+    appearance: none; -webkit-appearance: none; padding-right: 34px; background-repeat: no-repeat;
+    background-image: linear-gradient(45deg, transparent 38%, var(--muted) 39% 61%, transparent 62%),
+      linear-gradient(-45deg, transparent 38%, var(--muted) 39% 61%, transparent 62%);
+    background-position: right 17px center, right 12px center; background-size: 6px 6px;
+  }
+  .textarea { min-height: 84px; resize: vertical; }
+  .input:focus, .select:focus, .textarea:focus, body[data-page="admin"] .language-select:focus-visible { border-color: var(--primary); background-color: var(--surface); box-shadow: var(--focus-shadow); }
+  .input:disabled, .select:disabled, .textarea:disabled { opacity: .6; cursor: not-allowed; }
+  body[data-page="admin"] .select-menu { box-shadow: var(--shadow); }
+  body[data-page="admin"] .select-option.active { background: var(--hover); }
+  body[data-page="admin"] .select-option[aria-selected="true"] { background: var(--primary-weak); }
+  body[data-page="admin"] .select-option[aria-selected="true"].active { box-shadow: inset 0 0 0 1px var(--primary); }
+  .role-tools { display: flex; flex-wrap: wrap; gap: 5px; width: 100%; min-width: 0; }
+  .role-tools code { padding: 3px 6px; border-radius: 5px; background: var(--surface-2); font-size: 11px; white-space: nowrap; }
+  .input::placeholder, .textarea::placeholder { color: var(--faint); }
+  .field-error { font-size: 12px; color: var(--danger); margin-top: 6px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: var(--radius-sm); height: 40px; padding: 0 14px; font-weight: 600; font-size: 13px; cursor: pointer; transition: all .15s; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: var(--control-border); background: var(--hover); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn--primary { background: var(--action); color: var(--on-action); border-color: transparent; }
+  .btn--primary:hover:not(:disabled) { background: var(--action-hover); border-color: transparent; }
+  .btn--ghost { background: transparent; }
+  .btn--danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); }
+  .btn--danger:hover:not(:disabled) { background: var(--danger-weak); border-color: var(--danger); }
+  .btn--sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+  .btn--block { width: 100%; height: 44px; padding: 0 14px; }
+  .login-error { display: none; margin: 0 0 14px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--danger-weak); color: var(--danger); font-size: 12.5px; border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); display: inline-block; margin-right: 5px; }
+
+  /* shell */
+  .app { display: none; min-height: 100vh; grid-template-columns: var(--sidebar) 1fr; }
+  .app.on { display: grid; }
+  .sidebar { position: sticky; top: 0; height: 100vh; padding: 20px 12px 16px; background: var(--sidebar-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; z-index: 20; }
+  .sidebar .brand { justify-content: center; text-align: center; padding: 4px 10px 14px; }
+  .nav { display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
+  .nav-divider { height: 1px; background: var(--border); margin: 8px 10px; flex: none; }
+  .nav-item { display: flex; align-items: center; justify-content: center; padding: 9px 10px; border-radius: 10px; color: var(--muted); font-weight: 600; font-size: 13.5px; cursor: pointer; border: 0; background: transparent; text-align: center; width: 100%; }
+  .nav-item:hover { background: var(--hover); color: var(--text); }
+  .nav-item.active { background: var(--primary-weak); color: var(--primary); }
+  .sidebar-foot { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; }
+  .userchip { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; padding: 8px 10px; }
+  .avatar { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--primary-weak); color: var(--primary); font-weight: 700; font-size: 13px; }
+  .userchip .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+  .userchip .role { flex: none; padding: 2px 6px; border-radius: 6px; font-size: 11px; color: var(--muted); background: var(--surface-2); white-space: nowrap; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .icon-btn:hover { color: var(--text); background: var(--hover); }
+  .icon-btn svg { width: 17px; height: 17px; }
+
+  .main { min-width: 0; display: flex; flex-direction: column; }
+  .topbar { position: sticky; top: 0; z-index: 15; padding: 18px 30px; display: flex; align-items: center; gap: 16px; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  .topbar h1 { font-size: 19px; margin: 0; letter-spacing: -.3px; }
+  .topbar-actions { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .topbar-buttons { display: inline-flex; align-items: center; gap: 6px; padding-left: 12px; margin-left: 4px; border-left: 1px solid var(--border); }
+  .topbar-buttons .icon-btn { flex: none; }
+  .mcp-chip { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11.5px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; color: var(--muted); }
+  .mcp-chip .dot { width: 6px; height: 6px; margin: 0; }
+  .content { padding: 22px 30px 32px; width: 100%; }
+  .content:has(.connection-page), .content:has(.account-page) { padding: 16px 18px; }
+
+  /* cards */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+  .card-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .card-head h2 { font-size: 14px; margin: 0; font-weight: 700; letter-spacing: -.1px; }
+  .card-body { padding: 16px; }
+  .grid { display: grid; gap: 16px; align-items: start; }
+  .section-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .section-head h2 { font-size: 15px; margin: 0; font-weight: 700; }
+  .section-head .actions { margin-left: auto; }
+  .section + .section { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--border); }
+  .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); grid-auto-rows: 1fr; gap: 14px; }
+  .item-card { display: flex; flex-direction: column; padding: 16px; min-width: 0; transition: border-color .15s; }
+  .item-card:has(> .note-card:hover) { border-color: var(--primary); }
+  .item-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .item-head h2 { font-size: 14px; margin: 0; overflow-wrap: anywhere; }
+  .item-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .item-foot .actions { margin-left: auto; }
+  .note-card { display: flex; flex-direction: column; gap: 12px; cursor: pointer; }
+  .note-card-head { display: flex; align-items: flex-start; gap: 8px; }
+  .note-card-head .t { flex: 1; min-width: 0; }
+  .note-today-badge { flex: none; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.5; white-space: nowrap; background: var(--success-weak); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 25%, transparent); }
+  .note-card .t { font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+  .note-card .p { color: var(--muted); overflow-wrap: anywhere; }
+  .note-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .note-meta time { margin-left: auto; }
+  .account-page { width: 100%; }
+  .account-identity { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .account-identity .avatar { width: 44px; height: 44px; flex: none; border-radius: 14px; font-size: 18px; }
+  .account-name { min-width: 0; flex: 1; }
+  .account-name strong { display: block; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+  .account-name .muted { font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+  .account-identity .badge { flex: none; }
+  .account-form { display: grid; gap: 14px; }
+  .account-form .field { margin: 0; }
+  .account-form .form-actions { justify-content: flex-start; margin-top: 2px; }
+  .account-form .btn { min-width: 120px; }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, calc((100% - 32px) / 3))), 1fr)); }
+  .grid-2 { grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); }
+  .grid-2--even { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  @media (max-width: 1080px) { .grid-4 { grid-template-columns: repeat(2, minmax(0,1fr)); } .grid-2, .grid-2--even { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) { .grid-4 { grid-template-columns: 1fr; } }
+  .stat { padding: 16px 18px; }
+  .stat .top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .stat .val { font-size: 26px; font-weight: 700; letter-spacing: -.6px; margin-top: 10px; }
+  .stat .foot { font-size: 11.5px; color: var(--faint); margin-top: 4px; }
+  .overview-stats { align-items: stretch; grid-auto-rows: 1fr; }
+  .overview-stats > .stat { display: flex; flex-direction: column; }
+  .overview-stats .val { min-height: 41px; display: flex; align-items: center; }
+  .overview-stats .foot { margin-top: auto; padding-top: 4px; }
+  .stat-icon { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--primary-weak); color: var(--primary); }
+  .stat-icon--info { background: var(--info-weak); color: var(--info); }
+  .stat-icon svg { width: 17px; height: 17px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; white-space: nowrap; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; border: 1px solid transparent; }
+  .badge--admin { background: var(--primary-weak); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 22%, transparent); }
+  .badge--editor { background: var(--info-weak); color: var(--info); border-color: color-mix(in srgb, var(--info) 25%, transparent); }
+  .badge--readonly { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+  .badge--ok { background: var(--success-weak); color: var(--success); border-color: color-mix(in srgb, var(--success) 22%, transparent); }
+  .badge--fail { background: var(--danger-weak); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 22%, transparent); }
+  .badge--warn { background: var(--warn-weak); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 22%, transparent); }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .muted { color: var(--muted); } .faint { color: var(--faint); }
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+  .kv { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; padding: 7px 0; font-size: 12.5px; }
+  .kv > span:first-child { color: var(--muted); flex-shrink: 0; }
+  .kv > span:last-child { min-width: 0; text-align: right; word-break: break-all; }
+  .kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 30px; }
+  @media (max-width: 720px) { .kv-grid { grid-template-columns: 1fr; } }
+
+  /* forms */
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px 16px; }
+  .form-grid .field { margin-bottom: 0; }
+  .form-grid .span-2 { grid-column: 1 / -1; }
+  .embedding-settings-fields { align-items: end; }
+  .embedding-settings-fields > .field > label { display: flex; align-items: center; min-height: 23px; }
+  .embedding-dimensions-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px 12px; min-height: 23px; margin-bottom: 7px; }
+  .embedding-dimensions-heading > label { margin: 0; }
+  .repo-address { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 8px; }
+  .repo-protocol { display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 12px; white-space: nowrap; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .log-setting { width: 220px; max-width: 100%; }
+  .app:has(.logs-view) { height: 100dvh; min-height: 0; }
+  .main:has(.logs-view) { min-height: 0; }
+  .main:has(.logs-view) > .topbar { flex-shrink: 0; }
+  .content:has(.logs-view), .logs-view, .logs-body, .log-page { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .content:has(.logs-view) { padding: 16px 18px; overflow: auto; }
+  .log-page > form { flex-shrink: 0; }
+  .log-page .log-config-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; }
+  .log-page .form-grid { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; min-width: 0; margin-left: auto; }
+  .log-page .form-grid .field { flex: 0 1 auto; min-width: 0; }
+  .log-page .log-setting { display: flex; align-items: center; gap: 10px; width: auto; }
+  .log-page .log-setting label { margin: 0; white-space: nowrap; }
+  .log-page .log-setting .select { width: 110px; flex: 0 0 110px; }
+  .log-page .form-actions { margin: 0; gap: 8px; }
+  .log-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .log-toolbar .select { width: 140px; }
+  .log-toolbar #logFilter { width: 120px; }
+  .log-output { flex: 1; min-height: 96px; margin: 0; padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: auto; scrollbar-gutter: stable; white-space: pre; font-size: 12px; line-height: 1.8; tab-size: 2; }
+  @media (max-width: 720px) { .log-page .form-grid { margin-left: 0; } }
+  .input-action { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .input-action .input { min-width: 0; }
+  .input-action .btn { flex: 0 0 auto; height: 40px; }
+  @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .form-actions .spacer { flex: 1; }
+  label.toggle { position: relative; display: inline-flex; align-items: center; gap: 10px; margin-bottom: 0; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
+  .toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .toggle .track { position: relative; flex: none; width: 40px; height: 23px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--control-border); transition: background .15s, border-color .15s; }
+  .toggle .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: var(--faint); box-shadow: var(--shadow-sm); transition: transform .15s, background .15s; }
+  .toggle input:checked + .track { background: var(--action); border-color: transparent; }
+  .toggle input:checked + .track::after { transform: translateX(17px); background: var(--on-action); }
+  .toggle input:focus-visible + .track { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .toggle input:disabled + .track { opacity: .55; }
+  .toggle .lbl { font-size: 13px; font-weight: 600; }
+  .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .tool-grid .tool-pick { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); cursor: pointer; user-select: none; font-size: 13px; line-height: 1.4; }
+  .tool-pick:hover { border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
+  .tool-pick input[type="checkbox"] { flex: none; width: 16px; height: 16px; margin: 0; }
+  .tool-pick span { min-width: 0; overflow-wrap: anywhere; }
+  .tool-pick--all { border-style: dashed; font-weight: 650; }
+  .notice { display: flex; align-items: flex-start; gap: 9px; margin-top: 14px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .notice svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--faint); }
+  .notice--warn { background: var(--warn-weak); border-color: color-mix(in srgb, var(--warn) 25%, transparent); color: var(--warn); }
+  .notice--warn svg { color: var(--warn); }
+  .notice--warn .mono { color: inherit; }
+  .notice--danger { background: var(--danger-weak); border-color: color-mix(in srgb, var(--danger) 25%, transparent); color: var(--danger); }
+  .notice--danger svg { color: var(--danger); }
+  .settings-notice { margin: 0 0 16px; }
+  .settings-notice > span { min-width: 0; overflow-wrap: anywhere; }
+  .store-group { display: contents; }
+  .store-group.is-hidden { display: none; }
+  .switch-warn { display: flex; flex-direction: column; gap: 7px; margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+  .switch-warn li::marker { color: var(--warn); }
+  .switch-warn b { color: var(--text); font-weight: 600; }
+
+  /* settings center */
+  .is-hidden { display: none; }
+  .settings-nav { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 24px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .settings-nav-item { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .settings-nav-item:hover { background: var(--hover); color: var(--text); }
+  .settings-nav-item.active { background: var(--primary-weak); color: var(--primary); }
+  .server-config-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .server-config-head h2 { margin: 0; font-size: 15px; }
+  .server-config-head .form-actions { margin: 0; }
+  .settings-restart { margin: 0 0 16px; }
+  .settings-content { min-width: 0; }
+  .status-strip { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 20px; }
+  .status-strip .kv { padding: 0; }
+  .status-strip .location { flex: 1; min-width: 200px; }
+  .snapshot-result { flex: 0 1 auto; }
+  .snapshot-result > span:last-child { display: flex; }
+  .badge--detail { min-width: 0; flex-shrink: 1; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; text-align: left; border-radius: 8px; }
+  @media (max-width: 640px) { .settings-nav-item { padding: 8px 10px; } }
+  .secret-wrap { position: relative; }
+  .secret-wrap .input { padding-right: 46px; }
+  .secret-eye { position: absolute; right: 5px; top: 5px; width: 30px; height: 30px; border: 0; background: transparent; color: var(--muted); }
+  .secret-eye:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+  .secret-eye:disabled { opacity: .45; cursor: not-allowed; }
+  .connection-parameters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: end; gap: 14px; }
+  .connection-parameters .field { margin: 0; min-width: 0; }
+  .connection-copy { position: relative; }
+  .connection-copy .input { min-width: 0; padding-right: 46px; font-family: var(--mono); font-size: 12px; }
+  .connection-copy .icon-btn { position: absolute; right: 5px; top: 5px; width: 30px; height: 30px; border: 0; background: transparent; }
+  .connection-copy .icon-btn:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+  .connection-copy .icon-btn:disabled { opacity: .45; cursor: not-allowed; background: transparent; color: var(--muted); }
+  .connection-page { width: 100%; }
+  .connection-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .connection-service { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .connection-service strong { font-size: 16px; }
+  .connection-options { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 14px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .connection-options .field { margin: 0; min-width: 0; }
+  .connection-options .select { width: 100%; }
+  .connection-token-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
+  .connection-token-label label { margin: 0; }
+  .connection-token-label button { padding: 0; border: 0; background: transparent; color: var(--primary); font-size: 12px; cursor: pointer; }
+  .connection-page > .section { min-width: 0; }
+  .connection-page > .section + .section { margin-top: 16px; padding-top: 16px; }
+  .connection-page .content-pre { padding: 14px; line-height: 1.65; }
+  .connection-format { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+  .table-wrap { overflow: auto; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); }
+  .card .table-wrap { border: 0; border-radius: 0 0 var(--radius) var(--radius); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; padding: 10px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; background: var(--surface-2); position: sticky; top: 0; }
+  th:first-child { border-top-left-radius: calc(var(--radius) - 1px); }
+  th:last-child { border-top-right-radius: calc(var(--radius) - 1px); }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  tr:last-child td:first-child { border-bottom-left-radius: calc(var(--radius) - 1px); }
+  tr:last-child td:last-child { border-bottom-right-radius: calc(var(--radius) - 1px); }
+  tbody tr:hover td { background: var(--hover); }
+  .row-title { font-weight: 600; }
+  .row-sub { font-size: 11.5px; color: var(--muted); }
+  .client-id { overflow-wrap: anywhere; }
+  .client-query-control { display: flex; align-items: center; }
+  .field label.client-query-control { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text); font-size: 13px; font-weight: 500; line-height: 20px; cursor: pointer; }
+  .field .client-query-checkbox { flex: none; }
+  .client-query-checkbox { appearance: none; display: grid; place-items: center; width: 16px; height: 16px; margin: 0; border: 1px solid var(--muted); border-radius: 4px; background: var(--surface); cursor: pointer; }
+  .client-query-checkbox:checked { background: var(--action); border-color: var(--action); }
+  .client-query-checkbox:checked::after { content: ""; width: 4px; height: 8px; border: solid var(--on-action); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  .client-query-checkbox:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+  .client-query-checkbox:disabled { opacity: .55; cursor: wait; }
+  .overview-recent th:not(:first-child), .overview-recent td:not(:first-child) { width: 1%; white-space: nowrap; }
+  .overview-recent .row-title, .overview-recent .row-sub { overflow-wrap: anywhere; }
+  .actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .table-actions-cell { width: 1%; white-space: nowrap; }
+  .table-actions { display: inline-flex; align-items: center; justify-content: flex-start; gap: 6px; white-space: nowrap; }
+  .table-actions .btn { flex: none; }
+  .table-meta-cell { white-space: nowrap; }
+  .table-wide .table-meta-cell { width: 1%; }
+  .table-content-cell { overflow-wrap: anywhere; }
+  .table-label-cell { width: 12%; overflow-wrap: anywhere; }
+  #clientsTable th:first-child, #clientsTable td:first-child { width: 12%; overflow-wrap: anywhere; }
+  #clientsTable th:nth-child(2), #clientsTable td:nth-child(2) { width: auto; }
+  #rolesTable .table-actions-cell { width: 160px; min-width: 160px; }
+  .table-number-cell { font-variant-numeric: tabular-nums; }
+
+  .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .toolbar .spacer { flex: 1; }
+  .note-filter { flex: 1; }
+  .notes-layout { display: grid; grid-template-columns: minmax(185px, 235px) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .note-folders { position: sticky; top: 86px; height: max(180px, calc(100dvh - 160px)); overflow: auto; scrollbar-gutter: stable; padding: 8px 6px 8px 8px; }
+  .note-folder-shortcuts { display: grid; gap: 2px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .note-folder-row { display: flex; align-items: center; min-width: 0; border-radius: 8px; }
+  .note-folder-leaf { padding-inline-start: 22px; }
+  .note-folder-children { --branch-line: color-mix(in srgb, var(--border) 65%, transparent); margin-inline-start: 10px; padding-inline-start: 8px; }
+  .note-folder-children > .note-folder-node, .note-folder-children > .note-folder-node > .note-folder-row { position: relative; }
+  .note-folder-children > .note-folder-node:not(:last-child)::before,
+  .note-folder-children > .note-folder-node > .note-folder-row::before { content: ""; position: absolute; inset-inline-start: -8px; inset-block-start: 0; pointer-events: none; }
+  .note-folder-children > .note-folder-node:not(:last-child)::before { inset-block-end: 0; border-inline-start: 1px solid var(--branch-line); }
+  .note-folder-children > .note-folder-node > .note-folder-row::before { width: 8px; height: 50%; border-block-end: 1px solid var(--branch-line); }
+  .note-folder-children > .note-folder-node:last-child > .note-folder-row::before { border-inline-start: 1px solid var(--branch-line); }
+  .note-folder, .note-folder-toggle { border: 0; background: transparent; cursor: pointer; border-radius: 8px; }
+  .note-folder { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 32px; padding: 5px 8px; color: var(--text); text-align: start; font: inherit; font-size: 12.5px; }
+  .note-folder-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .note-folder-dot { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 20%, transparent); }
+  .note-folder-icon { position: relative; flex: 0 0 13px; height: 9px; margin-top: 2px; border: 1px solid currentColor; border-radius: 2px; opacity: .65; }
+  .note-folder-icon::before { content: ""; position: absolute; inset: -4px auto auto -1px; width: 6px; height: 3px; border: 1px solid currentColor; border-bottom: 0; border-radius: 2px 2px 0 0; }
+  .note-folder-shortcuts .note-folder { font-weight: 600; }
+  .note-folder-row:hover, .note-folder-shortcuts .note-folder:hover { background: var(--hover); }
+  .note-folder-row:has(> .note-folder[aria-pressed="true"]), .note-folder-shortcuts .note-folder[aria-pressed="true"] { background: var(--primary-weak); }
+  .note-folder[aria-pressed="true"] { color: var(--primary); font-weight: 650; }
+  .note-folder[aria-pressed="true"]:focus { outline: none; }
+  .note-folder[aria-pressed="true"]:focus-visible .note-folder-name { text-decoration: underline; text-underline-offset: 3px; }
+  .note-folder-toggle { flex: 0 0 22px; height: 30px; display: grid; place-items: center; color: var(--muted); }
+  .note-folder-toggle:hover { color: var(--text); }
+  .note-folder-toggle::before { content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(-45deg); }
+  .note-folder-toggle[aria-expanded="true"]::before { transform: rotate(45deg); }
+  @media (max-width: 720px) {
+    .notes-layout { grid-template-columns: minmax(0, 1fr); }
+    .note-folders { position: static; height: auto; max-height: 32vh; }
+  }
+
+  .empty { text-align: center; padding: 28px 20px; color: var(--muted); }
+  .empty svg { width: 34px; height: 34px; color: var(--faint); margin-bottom: 10px; }
+  .empty .t { font-weight: 600; color: var(--text); }
+  .empty .s { font-size: 12.5px; margin-top: 3px; }
+  .skeleton { border-radius: 8px; background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 37%, var(--surface-2) 63%); background-size: 400% 100%; animation: shimmer 1.2s ease infinite; height: 14px; }
+  @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+  /* overlays */
+  .backdrop { position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(3px); display: none; z-index: 60; opacity: 0; transition: opacity .18s; }
+  .backdrop.on { display: block; opacity: 1; }
+  .modal { position: fixed; z-index: 70; left: 50%; top: 50%; transform: translate(-50%,-46%) scale(.98); width: min(480px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); display: none; opacity: 0; transition: all .18s; }
+  .modal.on { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  .modal-head { display: flex; flex-shrink: 0; align-items: center; gap: 10px; padding: 18px 20px 0; }
+  .modal-head h3 { margin: 0; font-size: 16px; letter-spacing: -.2px; }
+  .modal-head .x { margin-left: auto; }
+  .modal-body { padding: 16px 20px; overflow-y: auto; min-height: 0; }
+  .modal > form { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .modal-foot { display: flex; flex-shrink: 0; justify-content: flex-end; gap: 8px; padding: 0 20px 18px; }
+  .note-open { display: flex; flex-direction: column; align-items: stretch; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+  .note-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 12px; }
+  .memory-advanced { margin: 16px 0; }
+  .memory-advanced > summary { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; list-style: none; }
+  .memory-advanced > summary:focus { outline: none; }
+  .memory-advanced > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .memory-advanced > summary::-webkit-details-marker { display: none; }
+  .memory-advanced > summary::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); }
+  .memory-advanced[open] > summary::before { transform: rotate(45deg); }
+  .drawer { position: fixed; z-index: 70; top: 0; right: 0; height: 100vh; width: min(620px, 100vw); background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--shadow); transform: translateX(100%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s; display: flex; flex-direction: column; }
+  .drawer.on { transform: translateX(0); visibility: visible; transition: transform .22s ease, visibility 0s; }
+  .drawer-head { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-start; }
+  .drawer-head h3 { margin: 0; font-size: 17px; letter-spacing: -.3px; }
+  .drawer-head .x { margin-left: auto; }
+  .drawer-body { padding: 18px 20px 40px; overflow: auto; }
+  .drawer-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+  .content-pre { white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin: 0; }
+  .drawer-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 14px; }
+  .drawer-toolbar .spacer { flex: 1; }
+  .md-body { font-size: 13.5px; line-height: 1.75; overflow-wrap: anywhere; }
+  .md-body > :first-child { margin-top: 0; }
+  .md-body > :last-child { margin-bottom: 0; }
+  .md-body h1, .md-body h2, .md-body h3, .md-body h4, .md-body h5, .md-body h6 { margin: 1.15em 0 .45em; line-height: 1.32; letter-spacing: -.2px; color: var(--text); }
+  .md-body h1 { font-size: 22px; }
+  .md-body h2 { font-size: 18px; }
+  .md-body h3 { font-size: 16px; }
+  .md-body h4 { font-size: 14.5px; }
+  .md-body h5, .md-body h6 { font-size: 13.5px; color: var(--muted); }
+  .md-body p { margin: .68em 0; }
+  .md-body ul, .md-body ol { margin: .6em 0; padding-left: 1.5em; }
+  .md-body li { margin: .22em 0; }
+  .md-body li > ul, .md-body li > ol { margin: .2em 0; }
+  .md-body code { font-family: var(--mono); font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 5px; }
+  .md-code { margin: 1em 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); overflow: hidden; }
+  .md-code-lang { padding: 6px 12px; font: 11px var(--mono); color: var(--muted); border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 55%, transparent); }
+  .md-code pre { margin: 0; padding: 12px 14px; overflow: auto; font: 12px/1.65 var(--mono); }
+  .md-code code { background: none; border: 0; padding: 0; font-size: 12px; }
+  .md-body blockquote { margin: 1em 0; padding: .35em 0 .35em 14px; border-left: 3px solid color-mix(in srgb, var(--primary) 45%, transparent); color: var(--muted); background: color-mix(in srgb, var(--surface-2) 55%, transparent); border-radius: 0 8px 8px 0; }
+  .md-body blockquote p { margin: .25em 0; }
+  .md-body hr { border: 0; border-top: 1px solid var(--border); margin: 1.4em 0; }
+  .md-table-wrap { margin: 1em 0; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+  .md-table-wrap table { min-width: 100%; font-size: 12.5px; }
+  .md-table-wrap th, .md-table-wrap td { padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .md-table-wrap th { background: var(--surface-2); color: var(--muted); font-weight: 650; text-align: left; }
+  .md-table-wrap tr:last-child td { border-bottom: 0; }
+  .md-body a, .md-note-link { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+  .md-note-link { padding: 0; border: 0; background: transparent; font: inherit; text-align: start; cursor: pointer; }
+  .md-body .md-wiki { color: var(--primary); border-bottom: 1px dashed color-mix(in srgb, var(--primary) 55%, transparent); font-weight: 550; }
+  .md-body .md-link-blocked { color: var(--muted); text-decoration: line-through; }
+  .md-body .md-image { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--muted); }
+  .md-body .md-image a { color: var(--primary); }
+  .toasts { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; flex-direction: column; gap: 8px; }
+  .toast { display: flex; align-items: center; gap: 9px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: 10px; padding: 11px 14px; box-shadow: var(--shadow); font-size: 13px; min-width: 240px; max-width: 380px; animation: toastIn .2s ease; }
+  .toast.ok { border-left-color: var(--success); } .toast.err { border-left-color: var(--danger); }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 920px) {
+    .app.on { grid-template-columns: 1fr; }
+    .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar); transform: translateX(-100%); transition: transform .2s; box-shadow: var(--shadow); }
+    .sidebar.on { transform: none; }
+    .topbar { padding: 14px 18px; }
+    .content { padding: 18px; }
+    .menu-btn { display: grid !important; }
+  }
+  .menu-btn { display: none; }
+  @media (max-width: 640px) {
+    .topbar { gap: 12px; flex-wrap: wrap; }
+    .topbar-actions { width: 100%; margin-left: 0; }
+    .topbar-buttons { padding-left: 8px; margin-left: 0; }
+    .mcp-chip { display: none; }
+  }
+</style>
+<link rel="stylesheet" href="/select.css?v=__KB_ASSET_VERSION__">
+</head>
+<body data-page="admin">
+
+<!-- login -->
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-mark">K</div>
+      <div>
+        <div class="brand-name">KB Studio</div>
+      </div>
+      <select class="language-select" data-language-select aria-label="Language"><option value="en-US">English</option></select>
+    </div>
+    <h1 id="loginTitle">Sign in to administration</h1>
+    <div class="login-error" id="loginError" role="alert"></div>
+    <form id="loginForm" autocomplete="off">
+      <div class="field">
+        <label for="usernameInput">Username</label>
+        <input class="input" id="usernameInput" value="admin" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="passwordInput">Password</label>
+        <input class="input" id="passwordInput" type="password" autocomplete="current-password">
+      </div>
+      <button class="btn btn--primary btn--block" id="loginBtn" type="submit">Sign in</button>
+    </form>
+  </div>
+</div>
+
+<!-- app -->
+<div class="app" id="appView">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-name">KB Studio</div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item" data-view="overview">System overview</button>
+      <button class="nav-item" data-view="notes">Notes</button>
+      <button class="nav-item" data-view="memory">MCP rules</button>
+      <button class="nav-item" data-view="clients">Client management</button>
+      <button class="nav-item" data-view="connection">Connection</button>
+      <button class="nav-item" data-view="roles">Roles</button>
+      <button class="nav-item" data-view="audit">Audit log</button>
+      <button class="nav-item" data-view="logs">Runtime logs</button>
+      <div class="nav-divider"></div>
+      <button class="nav-item" data-view="account">Account management</button>
+      <button class="nav-item" data-view="settings">System settings</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="userchip" id="userchip">
+        <span class="name" id="whoName">admin</span>
+        <span class="role" id="whoRole">admin</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div>
+        <h1 id="pageTitle">System overview</h1>
+      </div>
+      <div class="topbar-actions">
+        <select class="language-select" data-language-select aria-label="Language"><option value="en-US">English</option></select>
+        <span class="mcp-chip"><span class="dot"></span>KB Studio · ONLINE</span>
+        <button class="btn btn--ghost btn--sm" id="refreshBtn" title="Refresh this page">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh
+        </button>
+        <div class="topbar-buttons">
+          <button class="icon-btn" id="themeBtn" title="Toggle light or dark theme" aria-label="Toggle light or dark theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button class="icon-btn" id="logoutBtn" title="Log out" aria-label="Log out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" inert></aside>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script defer src="/i18n.js?v=__KB_ASSET_VERSION__"></script>
+<script defer src="/markdown.js?v=__KB_ASSET_VERSION__"></script>
+<script defer src="/select.js?v=__KB_ASSET_VERSION__"></script>
+<script defer src="/memory-admin.js?v=__KB_ASSET_VERSION__"></script>
+<script defer src="/navigation.js?v=__KB_ASSET_VERSION__"></script>
+<script data-page-bootstrap>
+(window.KBPages = window.KBPages || {}).admin = async function(scope) {
+"use strict";
+const root = scope.root;
+const $ = (s, el = root) => el.querySelector(s);
+const setTimeout = (callback, delay) => scope.timeout(callback, delay);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtBytes = (n) => { if (n == null) return "—"; const u = ["B","KB","MB","GB"]; let i = 0, v = Number(n); while (v >= 1024 && i < u.length-1) { v /= 1024; i++; } return `${v.toFixed(i ? 1 : 0)} ${u[i]}`; };
+const fmtTime = I18n.date;
+const relTime = I18n.relative;
+let roleCatalog = [], toolCatalog = [];
+const builtinRoleNames = { admin: "Administrator", editor: "Editor", "read-only": "Read-only" };
+const displayRoleName = role => role.builtin ? I18n.t(builtinRoleNames[role.id] || role.name) : role.name;
+const roleLabel = (r) => { const role = roleCatalog.find(role => role.id === r); return role ? displayRoleName(role) : ({ admin: I18n.t("Administrator"), editor: I18n.t("Editor"), "read-only": I18n.t("Read-only") }[r] || r || "—"); };
+const roleBadge = (r) => `<span class="badge badge--${r === "admin" ? "admin" : r === "editor" ? "editor" : "readonly"}">${esc(roleLabel(r))}</span>`;
+async function loadRoles() { const data = await api("/api/roles"); roleCatalog = data.roles; toolCatalog = data.tools; return roleCatalog; }
+const statusText = (s) => ({ ready: I18n.t("Ready"), running: I18n.t("Running"), error: I18n.t("Error"), disabled: I18n.t("Disabled"), stopped: I18n.t("Stopped") }[s] || s || "—");
+const statusBadge = (s) => s === "verified" ? I18n.html`<span class="badge badge--ok">Validated</span>` : s === "needs-verification" ? I18n.html`<span class="badge badge--warn">Awaiting verification</span>` : `<span class="badge badge--readonly">${esc(s || "—")}</span>`;
+const svg = (p, w = 18) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICONS = {
+  note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
+  warn: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+  close: '<path d="M18 6 6 18M6 6l12 12"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a13.16 13.16 0 0 1-3.42 4.51"/><path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3.5 7 10 7a9.12 9.12 0 0 0 4.03-.95"/><path d="M2 2l20 20"/>',
+  empty: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>'
+};
+
+let me = null;
+const newClientTokens = new Map();
+const returnHome = new URLSearchParams(location.search).get("next") === "/";
+const loginLabel = I18n.t(returnHome ? "Go to home" : "Sign in");
+if (returnHome) $("#loginTitle").textContent = I18n.t("Sign in to the knowledge base");
+$("#loginBtn").textContent = loginLabel;
+async function hashPassword(password) {
+  if (!window.crypto?.subtle) throw new Error(I18n.t("Password processing requires HTTPS or a local address"));
+  const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(password));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+async function api(path, opts = {}) {
+  const init = { credentials: "same-origin", ...opts, headers: { ...(opts.headers || {}) } };
+  if (init.body && typeof init.body !== "string") { init.body = JSON.stringify(init.body); init.headers["Content-Type"] = "application/json"; }
+  if ((init.method || "GET") !== "GET") init.headers["X-KB-CSRF"] = "1";
+  const res = await scope.fetch(path, init);
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  if (!res.ok) {
+	if (res.status === 401 && path !== "/api/admin/password") showLogin(I18n.t("Your session has expired. Please sign in again"));
+    const err = new Error(I18n.error(data?.error?.code, data?.error?.message || `HTTP ${res.status}`));
+    err.code = data && data.error && data.error.code;
+    throw err;
+  }
+  return data;
+}
+function toast(msg, kind = "", ms = 3200) {
+  const t = document.createElement("div");
+  t.className = "toast " + kind;
+  t.innerHTML = (kind === "ok" ? "✓" : kind === "err" ? "!" : "i") + "&nbsp;" + esc(msg);
+  $("#toasts").appendChild(t);
+  setTimeout(() => { t.style.opacity = "0"; t.style.transform = "translateY(6px)"; setTimeout(() => t.remove(), 250); }, ms);
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  root.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch { toast(I18n.t("Copy failed; please select the text manually"), "err"); }
+  ta.remove();
+}
+function copy(text, label = I18n.t("Copied")) {
+  const done = () => toast(label, "ok", 1600);
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  else fallbackCopy(text, done);
+}
+
+function openModal(html) { $("#modal").innerHTML = html; $("#modal").classList.add("on"); $("#backdrop").classList.add("on"); }
+function closeModal() { $("#modal").classList.remove("on"); $("#modal").innerHTML = ""; if (!$("#drawer").classList.contains("on")) $("#backdrop").classList.remove("on"); }
+function openDrawer(html) { const d = $("#drawer"); d.innerHTML = html; d.removeAttribute("inert"); d.classList.add("on"); $("#backdrop").classList.add("on"); }
+let noteVersion = 0;
+function closeDrawer() { noteVersion++; const d = $("#drawer"); d.classList.remove("on"); d.setAttribute("inert", ""); if (!$("#modal").classList.contains("on")) $("#backdrop").classList.remove("on"); }
+function confirmModal(title, desc, okText, onOk, danger = false) {
+  openModal(I18n.html`<div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn x" data-close aria-label="Close">${svg(ICONS.close, 16)}</button></div>
+    <div class="modal-body"><p class="muted" style="margin:0;font-size:13px">${esc(desc)}</p></div>
+    <div class="modal-foot"><button class="btn" data-close>Cancel</button><button class="btn ${danger ? "btn--danger" : "btn--primary"}" id="modalOk">${esc(okText)}</button></div>`);
+  $("#modalOk").onclick = async () => { $("#modalOk").disabled = true; try { await onOk(); closeModal(); } catch (e) { toast(e.message || I18n.t("Operation failed"), "err"); $("#modalOk").disabled = false; } };
+}
+
+function showLogin(msg) {
+  closeModal();
+  closeDrawer();
+  stopRuntimeRefresh();
+  newClientTokens.clear();
+  clearAllReveals();
+  $("#loginError").textContent = msg || "";
+  $("#loginError").style.display = msg ? "block" : "none";
+  $("#loginView").style.display = "grid";
+  $("#appView").classList.remove("on");
+  me = null;
+}
+async function boot() {
+  try { me = await api("/api/me"); } catch { showLogin(); return; }
+  if (returnHome) { void KBNavigation.go("/", { replace: true }); return; }
+  $("#whoName").textContent = me.username || me.name || "admin";
+  $("#whoName").title = $("#whoName").textContent;
+  $("#whoRole").textContent = roleLabel(me.role);
+  $("#loginView").style.display = "none";
+  $("#appView").classList.add("on");
+  memoryUI.preload();
+  const initial = (location.hash || "#/overview").replace("#/", "");
+  await navigate(Object.hasOwn(TITLES, initial) ? initial : "overview", true);
+}
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const username = $("#usernameInput").value.trim(), password = $("#passwordInput").value;
+  if (!username || !password) { $("#loginError").style.display = "block"; $("#loginError").textContent = I18n.t("Enter your username and password"); return; }
+  $("#loginBtn").disabled = true; $("#loginBtn").textContent = I18n.t("Verifying…");
+  try { await api("/api/session", { method: "POST", body: { username, password: await hashPassword(password) } }); $("#passwordInput").value = ""; await boot(); }
+  catch (err) { $("#loginError").style.display = "block"; $("#loginError").textContent = (err && err.code && err.code !== "UNAUTHORIZED" && err.message) ? err.message : I18n.t("Incorrect username or password"); }
+  finally { $("#loginBtn").disabled = false; $("#loginBtn").textContent = loginLabel; }
+});
+const TITLES = { overview: I18n.t("System overview"), clients: I18n.t("Client management"), connection: I18n.t("Connection"), roles: I18n.t("Roles"), audit: I18n.t("Audit log"), logs: I18n.t("Runtime logs"), notes: I18n.t("Notes"), memory: I18n.t("MCP rules"), account: I18n.t("Account management"), settings: I18n.t("System settings") };
+let currentView = "overview";
+async function navigate(view, replace = false) {
+  if (!scope.active() || !Object.hasOwn(TITLES, view)) return;
+  clearAllReveals();
+  currentView = view;
+  KBNavigation.hash("#/" + view, replace);
+  root.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  $("#pageTitle").textContent = TITLES[view];
+  $("#sidebar").classList.remove("on");
+  await render(view);
+}
+root.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", () => navigate(b.dataset.view)));
+const syncRoute = () => {
+  if (!me || location.pathname !== "/admin" || root !== document.body) return;
+  const view = location.hash.replace("#/", "") || "overview";
+  if (view !== currentView) void navigate(Object.hasOwn(TITLES, view) ? view : "overview", true);
+};
+scope.on(window, "popstate", syncRoute);
+scope.on(window, "hashchange", syncRoute);
+$("#refreshBtn").addEventListener("click", () => render(currentView));
+$("#themeBtn").addEventListener("click", () => {
+  const root = document.documentElement;
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.theme = next; try { localStorage.setItem("kb-theme", next); } catch {}
+});
+if (I18n.preference("kb-theme") === "dark") document.documentElement.dataset.theme = "dark";
+$("#logoutBtn").addEventListener("click", async () => { try { await api("/api/session", { method: "DELETE" }); } catch {} showLogin(); });
+$("#menuBtn").addEventListener("click", () => $("#sidebar").classList.toggle("on"));
+$("#backdrop").addEventListener("click", () => { closeModal(); closeDrawer(); });
+scope.on(document, "click", (e) => { if (e.target.closest("[data-close]")) { closeModal(); closeDrawer(); } });
+scope.on(document, "keydown", (e) => {
+  if (e.key === "Escape") { closeModal(); closeDrawer(); }
+});
+
+const memoryUI = KBMemoryAdmin({ api, $, esc, toast, openModal, closeModal, fmtTime, fmtBytes, openNote, refresh: () => render(currentView) });
+function skeletonCards(n = 4) { return `<div class="grid grid-4 overview-stats">${Array.from({ length: n }).map(() => `<div class="card stat"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:60%;height:24px;margin-top:12px"></div><div class="skeleton" style="width:30%;margin-top:10px"></div></div>`).join("")}</div>`; }
+async function render(view) {
+  if (!scope.active()) return;
+  stopRuntimeRefresh();
+  const el = document.createElement("div");
+  $("#view").replaceChildren(el);
+  if (view === "overview") return renderOverview(el);
+  if (view === "clients") return renderClients(el);
+  if (view === "connection") return renderConnection(el);
+  if (view === "roles") return renderRoles(el);
+  if (view === "audit") return renderAudit(el);
+  if (view === "logs") return renderLogs(el);
+  if (view === "notes") return renderNotes(el);
+  if (view === "memory") return memoryUI.render(el);
+  if (view === "account") return renderAccount(el);
+  if (view === "settings") return renderSettings(el);
+}
+
+let overviewSection = scope.state?.overviewSection || "overview";
+async function renderOverview(el) {
+  el.innerHTML = I18n.html`<div class="toolbar">${[["overview","Overview"],["diagnostics","Diagnostics"],["backups","Backup and restore"]].map(([id,name])=>`<button class="btn ${overviewSection===id?"btn--primary":""}" data-overview-section="${id}">${esc(I18n.t(name))}</button>`).join("")}</div><div id="overviewContent"></div>`;
+  el.querySelectorAll("[data-overview-section]").forEach(b=>b.onclick=()=>{overviewSection=b.dataset.overviewSection;render(currentView);});
+  const content=$("#overviewContent",el);
+  if(overviewSection==="overview")return renderOverviewSummary(content);
+  return memoryUI.render(content,overviewSection);
+}
+async function renderOverviewSummary(el) {
+  el.innerHTML = skeletonCards();
+  let stats = null, snap = null, clients = [];
+  try {
+    [stats, snap, clients] = await Promise.all([api("/api/stats"), api("/api/snapshot/status").catch(() => null), api("/api/clients").catch(() => [])]);
+  } catch (e) { if(el.isConnected)el.innerHTML = I18n.html`<div class="empty">${svg(ICONS.warn)}<div class="t">Loading failed</div><div class="s">${esc(e.message)}</div></div>`; return; }
+  if(!el.isConnected)return;
+  const recent = (stats.recent || []).map(n => `<tr><td><div class="row-title">${esc(n.title || n.path)}</div><div class="row-sub mono">${esc(n.path)}</div></td><td>${statusBadge(n.status)}</td><td class="muted">${esc(n.scope || "—")}</td><td class="muted">${relTime(n.mtime)}</td></tr>`).join("");
+  el.innerHTML = I18n.html`
+    <div class="grid grid-4 overview-stats">
+      <div class="card stat"><div class="top"><span>Total notes</span><span class="stat-icon">${svg(ICONS.note)}</span></div><div class="val">${stats.notes ?? "—"}</div><div class="foot">Full-text index · ${esc(stats.tokenizer || "—")}</div></div>
+      <div class="card stat"><div class="top"><span>Clients</span><span class="stat-icon">${svg(ICONS.users)}</span></div><div class="val">${clients.length}</div></div>
+      <div class="card stat"><div class="top"><span>Index status</span><span class="stat-icon stat-icon--info">${svg(ICONS.shield)}</span></div><div class="val" style="font-size:20px">${esc(statusText(stats.index_status))}</div><div class="foot">${esc(stats.version || "")} · ${fmtBytes(stats.db_size)}</div></div>
+      <div class="card stat"><div class="top"><span>File watcher</span><span class="stat-icon stat-icon--info">${svg(ICONS.refresh)}</span></div><div class="val" style="font-size:20px">${esc(statusText(stats.watch_status))}</div><div class="foot">Last reconciliation: ${stats.last_reconcile_at ? relTime(stats.last_reconcile_at) : "—"}</div></div>
+    </div>
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card"><div class="card-head"><h2>Recently updated</h2><div style="margin-left:auto"><button class="btn btn--sm" data-go="notes">View all</button></div></div>
+        <div class="table-wrap"><table class="overview-recent"><thead><tr><th>Note</th><th>Status</th><th>Authorization scope</th><th>Updated</th></tr></thead><tbody>${recent || I18n.html`<tr><td colspan="4"><div class="empty">${svg(ICONS.empty)}<div class="t">No notes</div></div></td></tr>`}</tbody></table></div></div>
+      <div class="card"><div class="card-head"><h2>System information</h2><div style="margin-left:auto"><button class="btn btn--sm" data-go="settings">Configuration</button></div></div><div class="card-body">
+        <div class="kv"><span>Version</span><span class="mono">${esc(stats.version || "—")}</span></div>
+        <div class="kv"><span>Database</span><span class="mono">${esc(stats.db_path || "—")} · ${fmtBytes(stats.db_size)}</span></div>
+        <div class="kv"><span>Storage backend</span><span style="display:inline-flex;align-items:center;gap:8px">${backendBadge(stats.storage_backend)}<button class="btn btn--sm" data-go="settings">Open settings</button></span></div>
+        <div class="kv"><span>Tokenizer</span><span class="mono">${esc(stats.tokenizer || "—")}</span></div>
+        <div class="kv"><span>Embedding</span><span>${stats.embedding_status === "disabled" ? I18n.html`<span class="badge badge--readonly">Disabled</span>` : `<span class="badge badge--ok">${esc(stats.embedding_status || "—")}</span>`}</span></div>
+        <div class="divider"></div>
+        <div class="kv"><span>Git snapshots</span><span style="display:inline-flex;align-items:center;gap:8px">${snap && snap.enabled ? I18n.html`<span class="badge badge--ok">Enabled</span>` : I18n.html`<span class="badge badge--readonly">Not enabled</span>`}<button class="btn btn--sm" data-go="settings">Open settings</button></span></div>
+        <div class="kv"><span>Last snapshot</span><span class="muted">${snap && snap.last_run ? relTime(snap.last_run) : "—"}</span></div>
+        <div style="margin-top:12px"><button class="btn btn--sm" id="snapBtn" ${snap && snap.enabled ? "" : "disabled"}>Take snapshot</button></div>
+      </div></div>
+    </div>`;
+  el.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => navigate(b.dataset.go)));
+  const snapBtn = $("#snapBtn");
+  if (snapBtn) snapBtn.addEventListener("click", async () => {
+    try { const r = await api("/api/snapshot/run", { method: "POST" }); toast(I18n.text`Snapshot: ${I18n.t(r.status || "Done")}`, "ok"); }
+    catch (e) { toast(I18n.text`Snapshot failed: ${e.message}`, "err", 5000); }
+  });
+}
+
+async function renderConnection(el) {
+  el.innerHTML = `<div class="skeleton" id="connectionLoading" style="height:160px"></div>`;
+  const loading = $("#connectionLoading", el);
+  let info, clients;
+  try {
+    [info, clients] = await Promise.all([api("/api/connection-info", { cache: "no-store" }), api("/api/clients")]);
+  }
+  catch (e) {
+    if (currentView === "connection" && $("#connectionLoading", el) === loading && me) el.innerHTML = I18n.html`<div class="empty">${svg(ICONS.warn)}<div class="t">Loading failed</div><div class="s">${esc(e.message)}</div></div>`;
+    return;
+  }
+  if (currentView !== "connection" || $("#connectionLoading", el) !== loading || !me) return;
+  const available = new Map(clients.filter(c => c.enabled && (!c.expires_at || Date.parse(c.expires_at) > Date.now())).map(c => [c.id, c]));
+  const clientOptions = Array.from(available.values(), c =>
+    `<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.token_prefix)}…</option>`).join("");
+  let httpURL = new URL("/mcp", location.origin).href;
+  try {
+    const url = new URL(httpURL);
+    if (["0.0.0.0", "[::]", "::"].includes(url.hostname)) url.hostname = location.hostname;
+    httpURL = url.href;
+  } catch { /* Preserve the server-provided address if it cannot be parsed. */ }
+  el.innerHTML = I18n.html`<div class="connection-page">
+    <div class="connection-header">
+      <div class="connection-service"><strong class="mono">${esc(info.name)}</strong><span class="muted mono">v${esc(info.version)}</span><span class="badge badge--${info.auth_enabled ? "ok" : "readonly"}">${esc(info.auth_enabled ? I18n.t("Token authentication") : I18n.t("Authentication disabled"))}</span></div>
+    </div>
+    <div class="connection-options">
+      <div class="field"><div class="connection-token-label"><label for="connectionClient">Client token</label><button id="connectionClients" type="button">Manage clients</button></div><select class="select" id="connectionClient" ${available.size ? "" : "disabled"}><option value="">${esc(I18n.t(available.size ? "Select a client" : "No available clients"))}</option>${clientOptions}</select></div>
+      <div class="field"><label for="connectionMode">Authentication mode</label><select class="select" id="connectionMode"><option value="header">Header</option><option value="query">Query</option></select></div>
+    </div>
+    <section class="section">
+      <div class="section-head"><h2>Client configuration</h2><span class="connection-format">mcpServers.json</span><div class="actions"><button class="btn btn--sm" id="copyConnectionConfig">Copy configuration</button></div></div>
+      <pre class="content-pre" id="connectionConfig"></pre>
+    </section>
+    <section class="section">
+      <div class="section-head"><h2>Connection parameters</h2></div>
+      <div class="connection-parameters">
+        <div class="field" id="connectionHTTP"><label for="connectionURL">MCP URL</label><div class="connection-copy"><input class="input" id="connectionURL" readonly value="${esc(httpURL)}"><button class="icon-btn" id="copyConnectionURL" type="button" title="Copy" aria-label="${esc(I18n.t("Copy") + " " + I18n.t("MCP URL"))}">${svg(ICONS.copy, 16)}</button></div></div>
+        <div class="field" id="connectionAuth"><label for="connectionCredential" id="connectionCredentialLabel">Authorization header</label><div class="connection-copy"><input class="input" id="connectionCredential" readonly><button class="icon-btn" id="copyConnectionCredential" type="button" title="Copy" aria-label="${esc(I18n.t("Copy") + " " + I18n.t("Authorization header"))}">${svg(ICONS.copy, 16)}</button></div></div>
+      </div>
+    </section>
+  </div>`;
+  const preview = $("#connectionConfig", el), copyButton = $("#copyConnectionConfig", el);
+  const clientSelect = $("#connectionClient", el);
+  const modeSelect = $("#connectionMode", el);
+  const queryMode = () => modeSelect.value === "query" && available.get(clientSelect.value)?.query_auth;
+  const tokenValue = () => {
+    const client = available.get(clientSelect.value);
+    if (!client || (client.expires_at && Date.parse(client.expires_at) <= Date.now())) return "";
+    return newClientTokens.get(client.id) || "";
+  };
+  const credentialInput = $("#connectionCredential", el), copyCredential = $("#copyConnectionCredential", el);
+  const credential = (masked) => {
+    const value = tokenValue();
+    return value ? (masked ? "••••••••" : value) : I18n.t("<Client token>");
+  };
+  const configuration = (masked) => {
+    const server = { url: connectionURL(masked) };
+    if (!queryMode() && (info.auth_enabled || tokenValue())) server.headers = { Authorization: "Bearer " + credential(masked) };
+    return JSON.stringify({ mcpServers: { [info.name]: server } }, null, 2);
+  };
+  const authentication = (masked) => "Authorization: Bearer " + credential(masked);
+  const connectionURL = (masked) => queryMode() ? httpURL + "?token=" + encodeURIComponent(credential(masked)) : httpURL;
+  const update = () => {
+    const enabled = !!available.get(clientSelect.value)?.query_auth;
+    modeSelect.querySelector('[value="query"]').disabled = !enabled;
+    if (!enabled) modeSelect.value = "header";
+    const missing = info.auth_enabled && !tokenValue();
+    preview.textContent = configuration(true);
+    copyButton.disabled = copyCredential.disabled = missing;
+    $("#copyConnectionURL", el).disabled = !!queryMode() && missing;
+    const missingLabel = I18n.t(clientSelect.value ? "Save this client's original token first" : "Select a client");
+    copyButton.title = missing ? missingLabel : "";
+    copyCredential.title = missing ? missingLabel : I18n.t("Copy");
+    $("#connectionAuth", el).hidden = queryMode() || (!info.auth_enabled && !tokenValue());
+    $("#connectionURL", el).value = connectionURL(true);
+    credentialInput.value = authentication(true);
+  };
+  const copyWithToken = (content, label) => {
+    if (info.auth_enabled && !tokenValue()) return;
+    copy(content(), I18n.t(label));
+  };
+  let tokenRequest = 0;
+  clientSelect.addEventListener("change", async () => {
+    const id = clientSelect.value, request = ++tokenRequest;
+    update();
+    if (!id || tokenValue()) return;
+    try {
+      const result = await api("/api/clients/" + encodeURIComponent(id) + "/token", {cache:"no-store"});
+      if (!clientSelect.isConnected || request !== tokenRequest || clientSelect.value !== id) return;
+      newClientTokens.set(id, result.token);
+      update();
+    } catch(e) {
+      if (!clientSelect.isConnected || request !== tokenRequest || clientSelect.value !== id) return;
+      toast(I18n.t(e.code === "TOKEN_NOT_SAVED" ? "Save this client's original token first" : e.message), "err", 4000);
+    }
+  });
+  modeSelect.addEventListener("change", update);
+  copyButton.onclick = () => copyWithToken(() => configuration(false), "Connection configuration copied");
+  copyCredential.onclick = () => copyWithToken(() => authentication(false), "Authentication details copied");
+  $("#connectionClients", el).onclick = () => navigate("clients");
+  $("#copyConnectionURL", el).onclick = () => {
+    if (queryMode()) copyWithToken(() => connectionURL(false), "MCP URL copied");
+    else copy(httpURL, I18n.t("MCP URL copied"));
+  };
+  update();
+}
+
+async function renderClients(el) {
+  el.innerHTML = I18n.html`<div class="toolbar"><div class="spacer"></div><button class="btn btn--primary" id="newClient">+ New client</button></div><div id="clientsTable"><div class="skeleton" style="height:120px"></div></div>`;
+  $("#newClient").addEventListener("click", createClientModal);
+  const table=$("#clientsTable",el);
+  try {
+    const [clients] = await Promise.all([api("/api/clients"), loadRoles()]);
+    if(!el.isConnected)return;
+    const visible = clients.filter(c => c.enabled);
+    const rows = visible.map(c => I18n.html`<tr>
+      <td class="table-content-cell"><div class="row-title">${esc(c.name)}</div></td>
+      <td class="mono muted table-meta-cell client-id">${esc(c.id)}</td>
+      <td class="table-meta-cell">${roleBadge(c.role)}</td>
+      <td class="mono muted table-meta-cell">${esc(c.token_prefix || "—")}…</td>
+      <td class="table-meta-cell"><div class="client-query-control"><input class="client-query-checkbox" type="checkbox" aria-label="${esc(I18n.t("Query authentication"))}" data-query-auth="${esc(c.id)}" ${c.query_auth ? "checked" : ""}></div></td>
+      <td class="muted table-meta-cell">${c.last_used_at ? relTime(c.last_used_at) : "—"}</td>
+      <td class="muted table-meta-cell">${fmtTime(c.created_at)}</td>
+      <td class="table-actions-cell"><div class="table-actions"><button class="btn btn--sm btn--danger" data-revoke="${esc(c.id)}" data-name="${esc(c.name)}">Delete</button></div></td>
+    </tr>`).join("");
+    table.innerHTML = I18n.html`<div class="table-wrap"><table class="table-wide">
+      <thead><tr><th>Name</th><th class="table-meta-cell">Client ID</th><th class="table-meta-cell">Role</th><th class="table-meta-cell">Token prefix</th><th class="table-meta-cell">Query authentication</th><th class="table-meta-cell">Last used</th><th class="table-meta-cell">Created at</th><th class="table-actions-cell">Actions</th></tr></thead>
+      <tbody>${rows || I18n.html`<tr><td colspan="8"><div class="empty">${svg(ICONS.users)}<div class="t">No clients yet</div></div></td></tr>`}</tbody></table></div>`;
+    el.querySelectorAll("[data-revoke]").forEach(b => b.addEventListener("click", () => {
+      const id = b.dataset.revoke, name = b.dataset.name;
+      confirmModal(I18n.t("Delete client"), I18n.text`Delete “${name}”? This cannot be undone.`, I18n.t("Confirm deletion"), async () => {
+        await api(`/api/clients/${id}/revoke`, { method: "POST" });
+        newClientTokens.delete(id);
+        toast(I18n.t("Deleted"), "ok"); render(currentView);
+      }, true);
+    }));
+    el.querySelectorAll("[data-query-auth]").forEach(b => b.addEventListener("change", async () => {
+      b.disabled = true;
+      try {
+        await api(`/api/clients/${b.dataset.queryAuth}/query-auth`, {method: "PUT", body: {enabled: b.checked}});
+      } catch (e) { b.checked = !b.checked; toast(e.message, "err"); }
+      finally { b.disabled = false; }
+    }));
+  } catch (e) { if(table.isConnected)table.innerHTML = I18n.html`<div class="empty">${svg(ICONS.warn)}<div class="t">Loading failed</div><div class="s">${esc(e.message)}</div></div>`; }
+}
+async function createClientModal() {
+  try { await loadRoles(); } catch (e) { toast(e.message, "err"); return; }
+  openModal(I18n.html`<div class="modal-head"><h3>New client</h3><button class="icon-btn x" data-close>${svg(ICONS.close, 16)}</button></div>
+    <div class="modal-body">
+      <div class="field"><label for="cName">Name</label><input class="input" id="cName" autocomplete="off"></div>
+      <div class="field"><label for="cRole">Role</label><select class="select" id="cRole">${roleCatalog.map(role => `<option value="${esc(role.id)}">${esc(displayRoleName(role))}</option>`).join("")}</select></div>
+      <div class="field"><label class="client-query-control"><input class="client-query-checkbox" type="checkbox" id="cQueryAuth"><span>Query authentication</span></label></div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-close>Cancel</button><button class="btn btn--primary" id="cCreate">Create</button></div>`);
+  $("#cCreate").onclick = async () => {
+    const name = $("#cName").value.trim(); if (!name) return toast(I18n.t("Enter a name"), "err");
+    const body = { name, role: $("#cRole").value, query_auth: $("#cQueryAuth").checked };
+    const button = $("#cCreate"); button.disabled = true;
+    try {
+      const r = await api("/api/clients", { method: "POST", body });
+      newClientTokens.set(r.client.id, r.token);
+      closeModal();
+      openModal(I18n.html`<div class="modal-head"><h3>Client created</h3><button class="icon-btn x" data-close>${svg(ICONS.close, 16)}</button></div>
+        <div class="modal-body">
+          <p class="muted" style="margin:0;font-size:13px">Go to Connection to copy the configuration.</p>
+        </div>
+        <div class="modal-foot"><button class="btn" data-close>Close</button><button class="btn btn--primary" id="clientConnection">Connection</button></div>`);
+      $("#clientConnection").onclick = async () => {
+        closeModal();
+        await navigate("connection");
+        const select = $("#connectionClient");
+        if (currentView === "connection" && select && Array.from(select.options).some(option => option.value === r.client.id)) {
+          select.value = r.client.id;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      };
+      render(currentView);
+    } catch (e) { toast(e.message, "err"); button.disabled = false; }
+  };
+  $("#cName").focus();
+}
+
+async function renderRoles(el) {
+  el.innerHTML = I18n.html`<div class="toolbar"><div class="spacer"></div><button class="btn btn--primary" id="newRole" disabled>+ New role</button></div><div id="rolesTable"><div class="skeleton" style="height:160px"></div></div>`;
+  const table=$("#rolesTable",el);
+  try {
+    await loadRoles();
+    if(!el.isConnected)return;
+    $("#newRole").disabled = false;
+    $("#newRole").onclick = () => roleModal();
+    const rows = roleCatalog.map(role => I18n.html`<tr>
+      <td class="table-label-cell"><div class="row-title">${esc(displayRoleName(role))}</div></td>
+      <td class="table-meta-cell"><span class="badge badge--${role.builtin ? "readonly" : "editor"}">${esc(role.builtin ? I18n.t("Built-in") : I18n.t("Custom"))}</span></td>
+      <td class="table-content-cell"><div class="role-tools">${role.tools_allow.map(tool => `<code class="mono">${esc(tool)}</code>`).join("") || I18n.html`<span class="muted">No tool permissions</span>`}</div></td>
+      <td class="muted table-meta-cell table-number-cell">${role.client_count}</td>
+      <td class="table-actions-cell"><div class="table-actions">${role.builtin ? "" : I18n.html`<button class="btn btn--sm" data-edit-role="${esc(role.id)}">Edit</button><button class="btn btn--sm btn--danger" data-delete-role="${esc(role.id)}" ${role.client_count ? `disabled title="${esc(I18n.t("Role is in use"))}"` : ""}>Delete</button>`}</div></td>
+    </tr>`).join("");
+    table.innerHTML = I18n.html`<div class="table-wrap"><table class="table-wide">
+      <thead><tr><th class="table-label-cell">Name</th><th class="table-meta-cell">Type</th><th>Tool permissions</th><th class="table-meta-cell table-number-cell">Client count</th><th class="table-actions-cell">Actions</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+    el.querySelectorAll("[data-edit-role]").forEach(b => b.onclick = () => roleModal(roleCatalog.find(role => role.id === b.dataset.editRole)));
+    el.querySelectorAll("[data-delete-role]").forEach(b => b.onclick = () => {
+      const role = roleCatalog.find(role => role.id === b.dataset.deleteRole);
+      if (role.client_count) return toast(I18n.t("This role is in use. Delete its clients first"), "err");
+      confirmModal(I18n.t("Delete role"), I18n.text`Delete “${role.name}”?`, I18n.t("Confirm deletion"), async () => {
+        await api(`/api/roles/${encodeURIComponent(role.id)}`, { method: "DELETE" });
+        toast(I18n.t("Deleted"), "ok"); render(currentView);
+      }, true);
+    });
+  } catch (e) { if(table.isConnected)table.innerHTML = I18n.html`<div class="empty">${svg(ICONS.warn)}<div class="t">Loading failed</div><div class="s">${esc(e.message)}</div></div>`; }
+}
+
+function roleModal(role = null) {
+  const editing = role && !role.builtin;
+  openModal(I18n.html`<div class="modal-head"><h3>${esc(editing ? I18n.t("Edit role") : I18n.t("New role"))}</h3><button class="icon-btn x" data-close>${svg(ICONS.close, 16)}</button></div>
+    <div class="modal-body">
+      <div class="field"><label for="rName">Name</label><input class="input" id="rName" maxlength="80" autocomplete="off" value="${esc(editing ? role.name : "")}"></div>
+      ${editing ? "" : I18n.html`<div class="field"><label for="rTemplate">Built-in role</label><select class="select" id="rTemplate">${roleCatalog.filter(r => r.builtin).map(r => `<option value="${esc(r.id)}" ${r.id === (role?.id || "read-only") ? "selected" : ""}>${esc(displayRoleName(r))}</option>`).join("")}</select></div>`}
+      <div class="field"><label>Tool permissions</label><div class="tool-grid" id="roleTools"><label class="tool-pick tool-pick--all"><input type="checkbox" id="rAll"><span>All</span></label>${toolCatalog.map(tool => `<label class="tool-pick"><input type="checkbox" value="${esc(tool)}"><span>${esc(tool)}</span></label>`).join("")}</div></div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-close>Cancel</button><button class="btn btn--primary" id="rSave">${esc(editing ? I18n.t("Save") : I18n.t("Create"))}</button></div>`);
+  const checks = Array.from($("#roleTools").querySelectorAll("input:not(#rAll)"));
+  const sync = () => { const count = checks.filter(c => c.checked).length; $("#rAll").checked = count === checks.length; $("#rAll").indeterminate = count > 0 && count < checks.length; };
+  const apply = tools => { checks.forEach(c => c.checked = tools.includes(c.value)); sync(); };
+  apply(role?.tools_allow || roleCatalog.find(r => r.id === "read-only").tools_allow);
+  $("#rAll").onchange = () => { checks.forEach(c => c.checked = $("#rAll").checked); sync(); };
+  checks.forEach(c => c.onchange = sync);
+  if ($("#rTemplate")) $("#rTemplate").onchange = () => apply(roleCatalog.find(r => r.id === $("#rTemplate").value).tools_allow);
+  $("#rSave").onclick = async () => {
+    const name = $("#rName").value.trim();
+    if (!name) return toast(I18n.t("Enter a role name"), "err");
+    const button = $("#rSave"); button.disabled = true;
+    try {
+      await api(editing ? `/api/roles/${encodeURIComponent(role.id)}` : "/api/roles", {
+        method: editing ? "PUT" : "POST", body: { name, tools_allow: checks.filter(c => c.checked).map(c => c.value) }
+      });
+      closeModal(); toast(editing ? I18n.t("Saved") : I18n.t("Created"), "ok"); render(currentView);
+    } catch (e) { toast(e.message, "err"); button.disabled = false; }
+  };
+  $("#rName").focus();
+}
+
+let auditCategory = "calls";
+async function renderAudit(el) {
+  const category = auditCategory;
+  const toolNames = {
+    read_note:"Read note",read_content:"Read content",list_directory:"Browse directory",search_notes:"Search notes",
+    write_note:"Write note",edit_note:"Edit note",build_context:"Build context",move_note:"Move note",
+    delete_note:"Delete note",recent_activity:"Recent activity",
+    admin_login:"Login attempt",admin_password_changed:"Change administrator password",settings_secret_revealed:"View configuration secret",
+    admin_logout:"Log out",admin_client_created:"Create client",admin_client_deleted:"Delete client",
+    admin_client_query_auth_updated:"Update client authentication",admin_client_token_saved:"Save client token",admin_client_token_viewed:"View client token",
+    admin_role_created:"Create role",admin_role_updated:"Update role",admin_role_deleted:"Delete role",
+    admin_config_updated:"Update system configuration",admin_storage_updated:"Update storage configuration",admin_snapshot_settings_updated:"Update snapshot configuration",
+    admin_snapshot_run:"Run snapshot",admin_rule_updated:"Update MCP rule",admin_rule_reset:"Reset MCP rule",
+    admin_registry_updated:"Update registration",admin_registry_scopes_updated:"Update scope",
+    admin_registry_profiles_updated:"Update model profile",admin_registry_hosts_updated:"Update host",
+    admin_registry_egress_updated:"Update egress policy",admin_registry_grants_updated:"Update role grants",
+    admin_registry_bindings_updated:"Update client bindings",admin_source_registered:"Register knowledge source",
+    admin_note_updated:"Update note",admin_curation_created:"Manual curation",
+    admin_backup_created:"Create backup",admin_backup_validated:"Validate backup",admin_backup_restored:"Restore backup",admin_backup_action:"Backup action"
+  };
+  // Persisted audit rows can outlive the tools. These names are for display only.
+  const historicalTools = {
+    memory_context:"Query memory context",memory_expand:"Expand memory context",memory_rebuild:"Rebuild memory",
+    memory_submit:"Submit memory",memory_review:"Review memory",memory_job:"View memory job",memory_cancel_job:"Cancel memory job",
+    memory_search:"Search cognitive memory",memory_write:"Write cognitive memory",memory_finalize:"Finalize memory session",
+    memory_evolve:"Evolve cognitive memory",memory_evolve_job:"View evolution task",memory_cancel_evolve:"Cancel evolution task",
+    memory_background_job:"View background task",memory_observe_code:"Observe code changes",memory_restore_shadow:"Restore memory"
+  };
+  const toolLabel = name => I18n.t(Object.hasOwn(toolNames, name) ? toolNames[name]
+    : Object.hasOwn(historicalTools, name) ? historicalTools[name]
+    : category === "account" ? "Unknown action" : "Unknown tool");
+  const clientLabel = entry => entry.client_id === "local" ? I18n.t("Local") : entry.management?.actor_name || entry.client_name || (["admin-account","admin-session","local-admin"].includes(entry.client_id)?I18n.t("Administrator"):entry.client_id || I18n.t("Authentication required"));
+  const targetNames = {account:"Account",client:"Clients",role:"Role",config:"System configuration",storage:"Storage configuration",snapshot:"Snapshot",rule:"MCP rules",registry:"Registration",source:"Knowledge source",note:"Note",curation:"Curation",backup:"Backup",secret:"Configuration secret"};
+  const sectionNames = {server:"Service",auth:"Authentication",vault:"Vault",search:"Retrieval",watch:"File watcher",embedding:"Embedding",memory:"Memory",log:"Logs",storage:"Storage configuration",snapshot:"Snapshot"};
+  const objectNames = {"storage.mysql_password":"MySQL password","embedding.api_key":"Embedding API key","snapshot.token":"Git snapshot token",CONSTRAINTS:"Constraints",STANDARDS:"Standards",PREFERENCES:"Preferences","MEMORY-RETRIEVAL":"Memory retrieval",AGENT:"Agent rules"};
+  const targetLabel = entry => {
+    const value = entry.management || {}, kind = I18n.t(targetNames[value.target_type] || "—");
+    const sections = (value.sections || []).map(section => I18n.t(sectionNames[section] || section));
+    return [kind, value.target_name || (sections.length ? sections.join(" / ") : Object.hasOwn(objectNames, value.target_id) ? I18n.t(objectNames[value.target_id]) : value.target_id)].filter(Boolean).join(" · ");
+  };
+  const resultLabels = new Map([
+    ["INVALID_ARGUMENT", I18n.t("Invalid arguments")],
+    ["NOT_FOUND", I18n.t("Content not found")],
+    ["STALE_VERSION", I18n.t("Stale version")],
+    ["CONFLICT", I18n.t("Content conflict")],
+    ["FORBIDDEN", I18n.t("Access denied")],
+    ["UNAUTHORIZED", I18n.t("Authentication required")],
+    ["PATH_MOVED", I18n.t("Path has moved")],
+    ["LOCK_TIMEOUT", I18n.t("Wait timed out")],
+    ["INTERNAL", I18n.t("Internal error")],
+    ["TOOL_ERROR", I18n.t("Execution failed")],
+    ["CSRF_REQUIRED", I18n.t("Request validation failed")],
+    ["CONFIG_APPLY_FAILED", I18n.t("Configuration could not be applied")],
+    ["AUDIT_FAILED", I18n.t("Audit could not be saved")],
+    ["TOKEN_INVALID", I18n.t("Invalid token")],
+    ["TOKEN_NOT_SAVED", I18n.t("Token not saved")],
+    ["BUILTIN_ROLE", I18n.t("Built-in roles cannot be modified")],
+    ["ROLE_IN_USE", I18n.t("Role in use")]
+  ]);
+  el.innerHTML = I18n.html`<nav class="settings-nav" aria-label="Audit categories">
+      ${[["calls","MCP calls"],["login","Login records"],["account","Management actions"]].map(([id,label])=>`<button class="settings-nav-item ${category===id?"active":""}" type="button" data-audit-category="${id}" aria-pressed="${category===id}">${esc(I18n.t(label))}</button>`).join("")}
+    </nav><div class="toolbar">
+      ${category==="calls"?I18n.html`<select class="select" id="fClient" style="width:auto;max-width:100%"><option value="">All clients</option></select>`:""}
+      ${category!=="login"?`<select class="select" id="fTool" style="width:auto;max-width:100%"><option value="">${esc(I18n.t(category==="account"?"All actions":"All tools"))}</option></select>`:""}
+      <select class="select" id="fOk" style="width:auto;max-width:100%"><option value="">All results</option><option value="true">Success</option><option value="false">Failed</option></select>
+      <button class="btn" id="fApply">Filter</button>
+    </div><div id="auditTable"><div class="skeleton" style="height:160px"></div></div>`;
+  el.querySelectorAll("[data-audit-category]").forEach(button => button.onclick = () => {
+    auditCategory = button.dataset.auditCategory; renderAudit(el);
+  });
+  const table = $("#auditTable", el);
+  if (category === "calls") try {
+    const clients = await api("/api/clients");
+    if (!table.isConnected) return;
+    clients.forEach(c => $("#fClient",el).insertAdjacentHTML("beforeend", `<option value="${esc(c.id)}">${esc(c.name)}</option>`));
+  } catch {}
+  if (!table.isConnected) return;
+  Object.keys(toolNames).filter(name => category === "calls" ? !name.startsWith("admin_") && name !== "settings_secret_revealed" : category === "account" && (name.startsWith("admin_") && name !== "admin_login" || name === "settings_secret_revealed"))
+    .forEach(name => $("#fTool",el).insertAdjacentHTML("beforeend", `<option value="${esc(name)}">${esc(toolLabel(name))}</option>`));
+  let requestVersion = 0;
+  const load = async () => {
+    const version = ++requestVersion;
+    const p = new URLSearchParams({ limit: "200", category });
+    if ($("#fClient",el)?.value) p.set("client_id", $("#fClient",el).value);
+    if ($("#fTool",el)?.value) p.set("tool", $("#fTool",el).value);
+    if ($("#fOk",el).value) p.set("ok", $("#fOk",el).value);
+    try {
+      const entries = await api("/api/audit?" + p.toString());
+      if (!table.isConnected || version !== requestVersion) return;
+      const resultBadge = a => a.ok ? I18n.html`<span class="badge badge--ok">Success</span>` : `<span class="badge badge--fail">${esc(resultLabels.get(a.error_code) || I18n.t("Failed"))}</span>`;
+      if (category === "login") {
+        const rows = entries.map(a => {
+          let metadata = {};
+          try { metadata = JSON.parse(a.args_summary || "{}"); } catch {}
+          return `<tr><td class="muted table-meta-cell">${fmtTime(a.created_at)}</td><td class="table-content-cell">${esc(metadata.username || "—")}</td><td class="mono table-meta-cell">${esc(metadata.client_ip || "—")}</td><td class="mono muted table-meta-cell">${esc(metadata.peer_ip || "—")}</td><td class="table-meta-cell">${resultBadge(a)}</td><td class="muted table-meta-cell table-number-cell">${a.duration_ms ?? 0} ms</td></tr>`;
+        }).join("");
+        table.innerHTML = I18n.html`<div class="table-wrap"><table class="table-wide"><thead><tr><th class="table-meta-cell">Time</th><th>Username</th><th class="table-meta-cell">Client IP</th><th class="table-meta-cell">Peer IP</th><th class="table-meta-cell">Result</th><th class="table-meta-cell">Duration</th></tr></thead><tbody>${rows || I18n.html`<tr><td colspan="6"><div class="empty"><div class="t">No login records</div></div></td></tr>`}</tbody></table></div>`;
+        return;
+      }
+      if (category === "account") {
+        const rows = entries.map(a => `<tr><td class="muted table-meta-cell">${fmtTime(a.created_at)}</td><td class="table-content-cell">${esc(clientLabel(a))}</td><td class="table-meta-cell" title="${esc(a.tool)}">${esc(toolLabel(a.tool))}</td><td class="table-content-cell" title="${esc(a.management?.target_id || "")}">${esc(targetLabel(a))}</td><td class="table-meta-cell">${resultBadge(a)}</td><td class="muted table-meta-cell table-number-cell">${a.duration_ms ?? 0} ms</td></tr>`).join("");
+        table.innerHTML = I18n.html`<div class="table-wrap"><table class="table-wide"><thead><tr><th class="table-meta-cell">Time</th><th>Actor</th><th class="table-meta-cell">Actions</th><th>Object</th><th class="table-meta-cell">Result</th><th class="table-meta-cell">Duration</th></tr></thead><tbody>${rows || I18n.html`<tr><td colspan="6"><div class="empty"><div class="t">No management records</div></div></td></tr>`}</tbody></table></div>`;
+        return;
+      }
+      const rows = entries.map(a => I18n.html`<tr>
+        <td class="muted table-meta-cell">${fmtTime(a.created_at)}</td>
+        <td class="table-meta-cell" title="${esc(a.client_id || "")}">${esc(clientLabel(a))}</td>
+        <td class="mono muted table-meta-cell client-id">${esc(a.client_id || "—")}</td>
+        <td class="table-meta-cell" title="${esc(a.tool)}">${esc(toolLabel(a.tool))}</td>
+        <td class="table-meta-cell">${a.ok ? I18n.html`<span class="badge badge--ok">Success</span>` : `<span class="badge badge--fail">${esc(resultLabels.get(a.error_code) || I18n.t("Failed"))}</span>`}</td>
+        <td class="muted table-meta-cell table-number-cell">${a.duration_ms ?? 0} ms</td>
+      </tr>`).join("");
+      table.innerHTML = I18n.html`<div class="table-wrap"><table class="table-wide">
+        <thead><tr><th class="table-meta-cell">Time</th><th class="table-meta-cell">Clients</th><th>Client ID</th><th class="table-meta-cell">Tool</th><th class="table-meta-cell">Result</th><th class="table-meta-cell table-number-cell">Duration</th></tr></thead>
+        <tbody>${rows || I18n.html`<tr><td colspan="6"><div class="empty">${svg(ICONS.shield)}<div class="t">No audit records</div></div></td></tr>`}</tbody></table></div>`;
+    } catch (e) { if (table.isConnected && version === requestVersion) table.innerHTML = I18n.html`<div class="empty">${svg(ICONS.warn)}<div class="t">Loading failed</div><div class="s">${esc(e.message)}</div></div>`; }
+  };
+  $("#fApply").addEventListener("click", load);
+  load();
+}
+
+function renderAccount(el) {
+  const who = me || {};
+  const isSession = who.kind === "session";
+  const username = who.username || who.name || "admin";
+  const loginMethod = isSession ? I18n.t("Password session") : who.name === "local" ? I18n.t("Local access (authentication disabled)") : "MCP Token" + (who.name ? " · " + who.name : "");
+  el.innerHTML = I18n.html`<div class="account-page">
+    <div class="account-identity">
+      <div class="avatar">${esc(username.slice(0, 1).toUpperCase())}</div>
+      <div class="account-name"><strong>${esc(username)}</strong><div class="muted">${esc(loginMethod)}</div></div>
+      ${roleBadge(who.role || "admin")}
+    </div>
+    <section class="section">
+      <div class="section-head"><h2>Change password</h2></div>
+      <form class="account-form" id="passwordForm">
+        <div class="field"><label for="currentPassword">Current password</label><input class="input" id="currentPassword" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="newPassword">New password (at least 10 characters)</label><input class="input" id="newPassword" type="password" minlength="10" autocomplete="new-password" required></div>
+        <div class="field"><label for="confirmPassword">Confirm new password</label><input class="input" id="confirmPassword" type="password" minlength="10" autocomplete="new-password" required></div>
+        <div class="form-actions"><button class="btn btn--primary" id="passwordSubmit" type="submit">Update password</button></div>
+      </form>
+    </section>
+  </div>`;
+  $("#passwordForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const currentPassword = $("#currentPassword").value;
+    const newPassword = $("#newPassword").value;
+    if (newPassword !== $("#confirmPassword").value) return toast(I18n.t("The new passwords do not match"), "err");
+    if (Array.from(newPassword).length < 10) return toast(I18n.t("The new password must contain at least 10 characters"), "err");
+    const button = $("#passwordSubmit"); button.disabled = true;
+    try {
+      await api("/api/admin/password", { method: "POST", body: { current_password: await hashPassword(currentPassword), new_password: await hashPassword(newPassword) } });
+      $("#passwordForm").reset(); toast(I18n.t("Password updated"), "ok");
+    } catch (e) { toast(e.message || I18n.t("Update failed"), "err"); }
+    finally { button.disabled = false; }
+  });
+}
+
+/* ---------- settings center ---------- */
+const SNAPSHOT_DEFAULTS = { enabled: false, repo: "", branch: "main", auth: "none", token_env: "", ssh_key: "", author_name: "KB Studio", author_email: "kb-go@localhost", interval: "15m", commit_template: "snapshot {{.Time}}", ff_only: true, git_bin: "git" };
+const STORAGE_DEFAULTS = { backend: "sqlite", db_path: "./data/index.db", mysql: { host: "127.0.0.1", port: 3306, user: "kbgo", password_env: "KB_MYSQL_PASSWORD", database: "kbgo", charset: "utf8mb4", params: "" } };
+const CONFIG_GROUPS = [
+  { key: "server", label: I18n.t("Server"), title: I18n.t("Server") },
+  { key: "auth", label: I18n.t("Authentication"), title: I18n.t("Authentication") },
+  { key: "vault", label: "Vault", title: "Vault" },
+  { key: "search", label: I18n.t("Retrieval"), title: I18n.t("Retrieval") },
+  { key: "watch", label: I18n.t("Watcher"), title: I18n.t("File watcher") },
+  { key: "embedding", label: "Embedding", title: "Embedding" }
+];
+const SETTINGS_GROUPS = [{ key: "storage", label: I18n.t("Storage") }, { key: "snapshot", label: I18n.t("Git snapshots") }].concat(CONFIG_GROUPS.map(g => ({ key: g.key, label: g.label })));
+let settingsActiveGroup = scope.state?.settingsActiveGroup || "storage";
+let settingsPageState = null;
+let settingsDraft = null;
+const secretTimers = new Map();
+const secretDrafts = new Map();
+
+function backendLabel(backend) { return backend === "mysql" ? "MySQL" : backend === "sqlite" ? "SQLite" : backend || "—"; }
+function backendBadge(backend) {
+  if (!backend) return `<span class="badge badge--readonly">—</span>`;
+  return `<span class="badge badge--${backend === "mysql" ? "editor" : "readonly"}">${esc(backendLabel(backend))}</span>`;
+}
+function storageLocation(config, status) {
+  if (status && status.location) return status.location;
+  if (config.backend === "mysql") {
+    const my = config.mysql || {};
+    return `mysql://${my.host || "127.0.0.1"}:${my.port || 3306}/${my.database || "kbgo"}`;
+  }
+  return config.db_path || "./data/index.db";
+}
+function snapshotResultBadge(result) {
+  if (!result) return `<span class="badge badge--readonly">—</span>`;
+  const kind = { "Pushed": "ok", "Committed": "ok", "Up to date": "ok", "Skipped": "warn" }[result] || "fail";
+  const translated = I18n.t(result);
+  return `<span class="badge badge--${kind}${kind === "fail" ? " badge--detail" : ""}" title="${esc(result)}">${esc(translated)}</span>`;
+}
+
+/* secrets: masked by default, never rendered into the static HTML */
+function secretState(key) {
+  const payload = settingsPageState && settingsPageState.config;
+  const secrets = (payload && payload.secrets) || {};
+  return secrets[key] || { configured: false, masked: "", source: "" };
+}
+function secretInputId(key) { return "secret-" + String(key).replace(/[^a-zA-Z0-9_-]+/g, "-"); }
+function secretFieldHTML(key, label) {
+  const secret = secretState(key);
+  const configured = !!secret.configured;
+  const envSource = secret.source === "env";
+  const canReveal = !!secretDrafts.get(key) || (configured && !envSource);
+  const placeholder = configured ? (envSource ? I18n.t("Environment variable") : "••••••") : I18n.t("Not set");
+  return I18n.html`<div class="field span-2 secret-field" data-secret-field="${esc(key)}">
+    <label for="${esc(secretInputId(key))}">${esc(label)}</label>
+    <div class="secret-wrap">
+      <input class="input mono" id="${esc(secretInputId(key))}" data-secret-input="${esc(key)}" type="password" value="" placeholder="${esc(placeholder)}" autocomplete="new-password" spellcheck="false">
+      <button class="icon-btn secret-eye" type="button" data-secret-eye="${esc(key)}" title="${esc(canReveal ? I18n.t("Reveal value once") : envSource ? I18n.t("Provided by an environment variable; cannot be revealed here") : I18n.t("Not configured"))}" aria-label="Reveal value" ${canReveal ? "" : "disabled"}>${svg(ICONS.eye, 16)}</button>
+    </div>
+  </div>`;
+}
+function hideSecret(btn) {
+  if (!btn) return;
+  const field = btn.closest(".secret-field");
+  const input = field && field.querySelector("[data-secret-input]");
+  if (input) {
+    const key = input.dataset.secretInput;
+    const timer = secretTimers.get(key);
+    if (timer) { clearTimeout(timer); secretTimers.delete(key); }
+    input.value = secretDrafts.get(key) || "";
+    input.type = "password";
+    delete input.dataset.shown;
+  }
+  btn.innerHTML = svg(ICONS.eye, 16);
+  btn.title = I18n.t("Reveal value once");
+  btn.setAttribute("aria-label", I18n.t("Reveal value"));
+}
+function scheduleSecretHide(btn, input) {
+  const key = input.dataset.secretInput;
+  const timer = secretTimers.get(key);
+  if (timer) clearTimeout(timer);
+  secretTimers.set(key, setTimeout(() => { if (document.contains(btn)) hideSecret(btn); else secretTimers.delete(key); }, 30000));
+}
+function clearAllReveals(discardDrafts = true) {
+  secretTimers.forEach(t => clearTimeout(t));
+  secretTimers.clear();
+  if (discardDrafts) secretDrafts.clear();
+  root.querySelectorAll("[data-secret-input]").forEach(input => {
+    input.value = "";
+    input.type = "password";
+    delete input.dataset.shown;
+  });
+  root.querySelectorAll("[data-secret-eye]").forEach(btn => {
+    if (!btn.disabled) { btn.innerHTML = svg(ICONS.eye, 16); btn.title = I18n.t("Reveal value once"); }
+  });
+}
+function bindSecretFields(container) {
+  container.querySelectorAll("[data-secret-input]").forEach(input => {
+    const key = input.dataset.secretInput;
+    input.value = secretDrafts.get(key) || "";
+    const remember = () => {
+      if (input.value === "") secretDrafts.delete(key);
+      else secretDrafts.set(key, input.value);
+      const eye = input.closest(".secret-field").querySelector("[data-secret-eye]");
+      eye.disabled = !input.value && (secretState(key).source === "env" || !secretState(key).configured);
+    };
+    input.addEventListener("input", remember);
+    input.addEventListener("change", remember);
+  });
+  container.querySelectorAll("[data-secret-eye]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const field = btn.closest(".secret-field");
+      const input = field && field.querySelector("[data-secret-input]");
+      if (!input) return;
+      if (input.dataset.shown === "1") { hideSecret(btn); return; }
+      const key = input.dataset.secretInput;
+      btn.disabled = true;
+      try {
+        const response = secretDrafts.has(key) ? null : await api("/api/settings/reveal", { method: "POST", body: { key } });
+        if (!document.contains(input)) return;
+        input.value = secretDrafts.has(key) ? secretDrafts.get(key) : (response && response.value) || "";
+        input.type = "text";
+        input.dataset.shown = "1";
+        btn.innerHTML = svg(ICONS.eyeOff, 16);
+        btn.title = I18n.t("Hide value");
+        btn.setAttribute("aria-label", I18n.t("Hide value"));
+        scheduleSecretHide(btn, input);
+      } catch (e) {
+        toast(e.message || I18n.t("Cannot reveal value"), "err", 5000);
+      } finally {
+        btn.disabled = !secretDrafts.get(key) && (secretState(key).source === "env" || !secretState(key).configured);
+      }
+    });
+  });
+}
+function secretChanges(section) {
+  const key = { storage: "storage.mysql_password", embedding: "embedding.api_key", snapshot: "snapshot.token" }[section];
+  return key && secretDrafts.has(key) ? { [key]: secretDrafts.get(key) } : {};
+}
+
+/* config sections */
+function buildSettingsDraft(config) {
+  const c = config || {};
+  const s = c.server || {}, a = c.auth || {}, v = c.vault || {}, se = c.search || {}, w = c.watch || {}, e = c.embedding || {}, l = c.log || {};
+  return {
+    server: { addr: s.addr || "", trusted_proxies: s.trusted_proxies || "" },
+    auth: { enabled: !!a.enabled },
+    vault: { path: v.path || "" },
+    search: { fts_tokenizer: se.fts_tokenizer || "" },
+    watch: { enabled: !!w.enabled, debounce_ms: w.debounce_ms || 0, reconcile_interval: w.reconcile_interval || "" },
+    embedding: {
+      ...e, provider: e.provider || "none", base_url: e.base_url || "", api_key_env: e.api_key_env || "",
+      model: e.model || "", dims: e.dims || 0, omit_dimensions: !!e.omit_dimensions, batch_size: e.batch_size || 0
+    },
+    log: { level: l.level || "info", max_space_mb: l.max_space_mb || 100 }
+  };
+}
+function syncConfigGroupDraft(section) {
+  const d = settingsDraft;
+  if (!d) return;
+  const value = (id) => { const el = $("#" + id); return el ? String(el.value).trim() : ""; };
+  const checked = (id) => { const el = $("#" + id); return !!(el && el.checked); };
+  const number = (id, fallback) => { const raw = value(id); const parsed = Number(raw); return raw !== "" && Number.isFinite(parsed) ? parsed : fallback; };
+  if (section === "server") { d.server.addr = value("cfgServerAddr"); d.server.trusted_proxies = value("cfgTrustedProxies"); }
+  else if (section === "auth") d.auth.enabled = checked("cfgAuthEnabled");
+  else if (section === "vault") d.vault.path = value("cfgVaultPath");
+  else if (section === "search") d.search.fts_tokenizer = value("cfgSearchTokenizer");
+  else if (section === "watch") {
+    d.watch.enabled = checked("cfgWatchEnabled");
+    d.watch.debounce_ms = number("cfgWatchDebounce", d.watch.debounce_ms);
+    d.watch.reconcile_interval = value("cfgWatchInterval");
+  } else if (section === "embedding") {
+    d.embedding.provider = value("cfgEmbeddingProvider");
+    d.embedding.model = value("cfgEmbeddingModel");
+    d.embedding.dims = number("cfgEmbeddingDims", d.embedding.dims);
+    d.embedding.omit_dimensions = checked("cfgEmbeddingOmitDimensions");
+    d.embedding.batch_size = number("cfgEmbeddingBatch", d.embedding.batch_size);
+  } else if (section === "log") {
+    d.log.level = value("cfgLogLevel");
+    d.log.max_space_mb = Number(value("cfgLogMaxSpace"));
+  }
+}
+let embeddingProviders = [];
+const EMBEDDING_MODEL_DIMENSIONS = {
+  "text-embedding-3-small": 1536,
+  "text-embedding-3-large": 3072,
+  "text-embedding-ada-002": 1536,
+  "BAAI/bge-m3": 1024,
+  "Pro/BAAI/bge-m3": 1024,
+  "BAAI/bge-large-zh-v1.5": 1024,
+  "BAAI/bge-large-en-v1.5": 1024,
+  "Qwen/Qwen3-Embedding-0.6B": 1024,
+  "Qwen/Qwen3-Embedding-4B": 2560,
+  "Qwen/Qwen3-Embedding-8B": 4096,
+  "Qwen/Qwen3-VL-Embedding-8B": 4096
+};
+const SILICONFLOW_FREE_EMBEDDING_MODELS = new Set(["BAAI/bge-m3", "BAAI/bge-large-zh-v1.5", "BAAI/bge-large-en-v1.5"]);
+function embeddingModelBadge(provider, model) {
+  return provider === "siliconflow" && SILICONFLOW_FREE_EMBEDDING_MODELS.has(model) ? I18n.t("Free") : "";
+}
+function spareEmbeddingFields(d) {
+  const e = d.embedding;
+  const provider = e.provider || "none";
+  const models = (embeddingProviders.find(p=>p.id===provider)||embeddingProviders[0]).embedding_models;
+  const model = e.model || "text-embedding-3-small";
+  const modelOptions = (models.includes(model) ? models : [model, ...models]).map(id => {
+    const badge = embeddingModelBadge(provider, id);
+    return `<option value="${esc(id)}" ${id === model ? "selected" : ""} ${badge ? `data-option-badge="${esc(badge)}"` : ""}>${esc(id)}</option>`;
+  }).join("");
+  const dims = Number(e.dims || 0);
+  return I18n.html`<div class="field"><label for="cfgEmbeddingProvider">Model provider</label><select class="select" id="cfgEmbeddingProvider"><option value="none" ${provider==="none"?"selected":""}>Disable vector search</option>${embeddingProviders.map(p => `<option value="${p.id}" ${provider === p.id ? "selected" : ""}>${esc(I18n.t(p.name))}</option>`).join("")}</select></div>
+    <div class="field"><label for="cfgEmbeddingModel">Model</label><select class="select" id="cfgEmbeddingModel">${modelOptions}</select></div>
+    <div class="field"><div class="embedding-dimensions-heading"><label for="cfgEmbeddingDims">Vector dimensions</label><label class="toggle"><input type="checkbox" id="cfgEmbeddingOmitDimensions" ${e.omit_dimensions ? "checked" : ""}><span class="track"></span><span class="lbl">Use the model’s default output dimensions</span></label></div><select class="select" id="cfgEmbeddingDims">${Array.from(new Set([512, 768, 1024, 1536, 2048, 2560, 3072, 4096, dims].filter(Boolean))).map(n => `<option value="${n}" ${dims === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div class="field"><label for="cfgEmbeddingBatch">Batch size</label><input class="input mono" id="cfgEmbeddingBatch" value="${esc(String(e.batch_size || 0))}" placeholder="16" inputmode="numeric"></div>
+    ${secretFieldHTML("embedding.api_key", "API Key")}`;
+}
+function configSectionFields(section) {
+  const d = settingsDraft || buildSettingsDraft(null);
+  if (section === "server") return I18n.html`<div class="field"><label for="cfgServerAddr">Listen address</label><input class="input mono" id="cfgServerAddr" value="${esc(d.server.addr)}"></div><div class="field"><label for="cfgTrustedProxies">Trusted proxies (IP or CIDR)</label><input class="input mono" id="cfgTrustedProxies" value="${esc(d.server.trusted_proxies || "")}"></div>`;
+  if (section === "auth") return I18n.html`<div class="field"><label class="toggle"><input type="checkbox" id="cfgAuthEnabled" ${d.auth.enabled ? "checked" : ""}><span class="track"></span><span class="lbl">Enable authentication</span></label></div>`;
+  if (section === "vault") return I18n.html`<div class="field"><label for="cfgVaultPath">Vault root</label><input class="input mono" id="cfgVaultPath" value="${esc(d.vault.path)}"></div>`;
+  if (section === "search") {
+    const current = d.search.fts_tokenizer || "trigram";
+    const mysql = settingsPageState?.storage?.config?.backend === "mysql";
+    const known = settingsPageState?.config?.search_options || (mysql ? ["ngram", "like"] : ["trigram", "unicode61"]);
+    const extra = known.includes(current) ? "" : `<option value="${esc(current)}" selected>${esc(current)}</option>`;
+    const options = mysql ? known.map(v=>({v,l:v})) : [{v:"trigram",l:I18n.t("trigram · Chinese substring matching")},{v:"unicode61",l:I18n.t("unicode61 · Word tokenization")}];
+    return I18n.html`<div class="field"><label for="cfgSearchTokenizer">Full-text tokenizer</label><select class="select" id="cfgSearchTokenizer">${extra}${options.map(o=>`<option value="${o.v}" ${current===o.v?"selected":""} ${o.disabled?"disabled":""}>${esc(o.l)}</option>`).join("")}</select></div>`;
+  }
+  if (section === "watch") return I18n.html`<div class="field span-2"><label class="toggle"><input type="checkbox" id="cfgWatchEnabled" ${d.watch.enabled ? "checked" : ""}><span class="track"></span><span class="lbl">Enable file watching</span></label></div>
+    <div class="field"><label for="cfgWatchDebounce">Debounce interval (ms)</label><input class="input mono" id="cfgWatchDebounce" value="${esc(String(d.watch.debounce_ms || 0))}" placeholder="300" inputmode="numeric"></div>
+    <div class="field"><label for="cfgWatchInterval">Reconciliation interval</label><input class="input mono" id="cfgWatchInterval" value="${esc(d.watch.reconcile_interval)}"></div>`;
+  if (section === "embedding") return spareEmbeddingFields(d);
+  if (section === "log") {
+    const current = d.log.level || "info";
+    const known = ["debug", "info", "warn", "error"];
+    const extra = known.includes(current) ? "" : `<option value="${esc(current)}" selected>${esc(current)}</option>`;
+    const space = d.log.max_space_mb || 100;
+    const spaces = [...new Set([10, 50, 100, 200, 500, 1024, space])].sort((a,b)=>a-b);
+    return I18n.html`<div class="field"><div class="log-setting"><label for="cfgLogLevel">Recording level</label><select class="select" id="cfgLogLevel">${extra}<option value="debug" ${current === "debug" ? "selected" : ""}>debug</option><option value="info" ${current === "info" ? "selected" : ""}>info</option><option value="warn" ${current === "warn" ? "selected" : ""}>warn</option><option value="error" ${current === "error" ? "selected" : ""}>error</option></select></div></div><div class="field"><div class="log-setting"><label for="cfgLogMaxSpace">Maximum log space</label><select class="select" id="cfgLogMaxSpace">${spaces.map(n=>`<option value="${n}" ${n===space?"selected":""}>${n} MiB</option>`).join("")}</select></div></div>`;
+  }
+  return "";
+}
+
+/* ---------- settings page shell ---------- */
+async function renderSettings(el) {
+  stopRuntimeRefresh();
+  clearAllReveals();
+  el.innerHTML = `<div class="skeleton" style="width:24%"></div><div class="skeleton" style="height:40px;margin-top:20px"></div>`;
+  let snapshot = null, snapshotError = null, storage = null, storageError = null, config = null, configError = null;
+  try {
+    [snapshot, storage, config] = await Promise.all([
+      api("/api/settings/snapshot").catch((e) => { snapshotError = e; return null; }),
+      api("/api/settings/storage").catch((e) => { storageError = e; return null; }),
+      api("/api/settings/config").catch((e) => { configError = e; return null; })
+    ]);
+  } catch (e) {
+    el.innerHTML = I18n.html`<div class="empty">${svg(ICONS.warn)}<div class="t">Settings could not be loaded</div><div class="s">${esc(e.message)}</div></div>`;
+    return;
+  }
+  if(!el.isConnected)return;
+  if (snapshotError && !storage && !config) {
+    el.innerHTML = I18n.html`<div class="empty">${svg(ICONS.warn)}<div class="t">Settings could not be loaded</div><div class="s">${esc(snapshotError.message)}</div></div>`;
+    return;
+  }
+  settingsPageState = { snapshot, snapshotError, storage, storageError, config, configError, runtime: config?.runtime };
+  settingsDraft = buildSettingsDraft(config && config.config);
+  if (!SETTINGS_GROUPS.some(g => g.key === settingsActiveGroup)) settingsActiveGroup = "storage";
+  renderSettingsPage(el);
+}
+function settingsNavHTML() {
+  return SETTINGS_GROUPS.map(group => {
+    return `<button class="settings-nav-item ${group.key === settingsActiveGroup ? "active" : ""}" type="button" data-settings-group="${group.key}"><span>${esc(group.label)}</span></button>`;
+  }).join("");
+}
+function settingsRuntimeHTML(runtime) {
+  const applying = runtime?.state === "applying";
+  const failed = runtime?.state === "failed";
+  return I18n.html`
+    ${applying || failed ? `<div class="notice settings-notice ${failed?"notice--danger":"notice--warn"}">${svg(ICONS.warn)}<span>${failed ? esc(I18n.error("INTERNAL", runtime.error || "Application failed")) : esc(I18n.text`Applying ${runtime.progress}%`)}</span></div>` : ""}
+    ${runtime?.embedding_state === "applying" || runtime?.embedding_state === "failed" ? `<div class="notice settings-notice notice--warn">${svg(ICONS.warn)}<span>${esc(runtime.embedding_state === "failed" ? `${I18n.t("Embedding backfill failed")}: ${runtime.embedding_error || I18n.t("Unknown error")}` : I18n.text`Embedding backfill ${runtime.embedding_updated}/${runtime.embedding_checked}`)}</span></div>` : ""}`;
+}
+function runtimeApplying(runtime) {
+  return runtime?.state === "applying" || runtime?.embedding_state === "applying";
+}
+function renderSettingsPage(el) {
+  stopRuntimeRefresh();
+  clearAllReveals(false);
+  const runtime = settingsPageState?.runtime;
+  el.innerHTML = I18n.html`
+    <div id="settingsRuntimeStatus" role="status" aria-live="polite">${settingsRuntimeHTML(runtime)}</div>
+    <nav class="settings-nav" aria-label="Settings categories">${settingsNavHTML()}</nav>
+    <div class="settings-content" id="settingsContent"></div>`;
+  if (runtimeApplying(runtime)) scheduleRuntimeRefresh(el);
+  el.querySelectorAll("[data-settings-group]").forEach(btn => btn.addEventListener("click", () => {
+    const next = btn.dataset.settingsGroup;
+    if (next === settingsActiveGroup) return;
+    clearAllReveals(false);
+    settingsActiveGroup = next;
+    renderSettingsPage(el);
+  }));
+  const content = $("#settingsContent", el);
+  if (settingsActiveGroup === "storage") renderStorageGroup(el, content);
+  else if (settingsActiveGroup === "snapshot") renderSnapshotGroup(el, content);
+  else renderConfigGroup(el, content, settingsActiveGroup);
+}
+
+let runtimeRefreshTimer = null;
+let runtimeRefreshController = null;
+function stopRuntimeRefresh() {
+  clearTimeout(runtimeRefreshTimer);
+  runtimeRefreshTimer = null;
+  runtimeRefreshController?.abort();
+  runtimeRefreshController = null;
+}
+function settingsRevision() { return settingsPageState?.config?.runtime?.version; }
+function runtimeToast(response) {
+  toast(response?.runtime?.state === "applying" ? I18n.t("Applying") : I18n.t("Saved"), "ok", 4000);
+}
+function scheduleRuntimeRefresh(el) {
+  clearTimeout(runtimeRefreshTimer);
+  const page = settingsPageState;
+  const active = () => me && el.isConnected && settingsPageState === page;
+  runtimeRefreshTimer = setTimeout(async () => {
+    runtimeRefreshTimer = null;
+    if (!active()) return;
+    const controller = new AbortController();
+    runtimeRefreshController = controller;
+    try {
+      const response = await api("/api/settings/config", { signal: controller.signal, cache: "no-store" });
+      if (!active() || controller.signal.aborted) return;
+      page.runtime = response?.runtime;
+      const status = $("#settingsRuntimeStatus", el);
+      if (status) {
+        const html = settingsRuntimeHTML(page.runtime);
+        if (status.innerHTML !== html) status.innerHTML = html;
+      }
+    } catch (_) {
+      // Keep the form and last known progress while a transient request fails.
+    } finally {
+      if (runtimeRefreshController === controller) runtimeRefreshController = null;
+      if (active() && !controller.signal.aborted && runtimeApplying(page.runtime)) scheduleRuntimeRefresh(el);
+    }
+  }, 1000);
+}
+
+/* ---------- storage group ---------- */
+function renderStorageGroup(el, content) {
+  const state = settingsPageState || {};
+  const storage = state.storage, storageError = state.storageError;
+  if (storageError || !storage) {
+    content.innerHTML = I18n.html`<div class="notice notice--warn">${svg(ICONS.warn)}<span>Storage settings unavailable: ${esc(storageError ? storageError.message : I18n.t("Unknown error"))}</span></div>`;
+    return;
+  }
+  const storageCfg = Object.assign({}, STORAGE_DEFAULTS, storage.config || {});
+  storageCfg.mysql = Object.assign({}, STORAGE_DEFAULTS.mysql, (storage.config && storage.config.mysql) || {});
+  const storageSt = storage.status || {};
+  const currentBackend = storageSt.backend || storageCfg.backend || "sqlite";
+  const notes = storageSt.notes == null ? "—" : storageSt.notes;
+  const clients = storageSt.clients == null ? "—" : storageSt.clients;
+  content.innerHTML = I18n.html`<section class="section">
+    <div class="section-head"><h2>Storage backend</h2></div>
+      <div class="status-strip">
+        <div class="kv"><span>Current backend</span><span>${backendBadge(currentBackend)}</span></div>
+        <div class="kv location"><span>Location</span><span class="mono">${esc(storageLocation(storageCfg, storageSt))}</span></div>
+        <div class="kv"><span>Note count</span><span>${esc(String(notes))}</span></div>
+        <div class="kv"><span>Client count</span><span>${esc(String(clients))}</span></div>
+      </div>
+      <form id="storageForm" autocomplete="off">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="stBackend">Target backend</label>
+            <select class="select" id="stBackend">
+              <option value="sqlite" ${storageCfg.backend === "sqlite" ? "selected" : ""}>SQLite</option>
+              <option value="mysql" ${storageCfg.backend === "mysql" ? "selected" : ""}>MySQL</option>
+            </select>
+          </div>
+          <div class="store-group" id="stSqliteGroup">
+            <div class="field span-2">
+              <label for="stDbPath">SQLite file path</label>
+              <input class="input mono" id="stDbPath" value="${esc(storageCfg.db_path)}" placeholder="./data/index.db">
+            </div>
+          </div>
+          <div class="store-group" id="stMysqlGroup">
+            <div class="field"><label for="stHost">MySQL host</label><input class="input mono" id="stHost" value="${esc(storageCfg.mysql.host)}" placeholder="127.0.0.1"></div>
+            <div class="field"><label for="stPort">Port</label><input class="input mono" id="stPort" value="${esc(String(storageCfg.mysql.port))}" placeholder="3306" inputmode="numeric"></div>
+            <div class="field"><label for="stUser">Username</label><input class="input mono" id="stUser" value="${esc(storageCfg.mysql.user)}" placeholder="kbgo"></div>
+            <div class="field"><label for="stDatabase">Database name</label><input class="input mono" id="stDatabase" value="${esc(storageCfg.mysql.database)}" placeholder="kbgo"></div>
+            <div class="field span-2"><label for="stParams">Connection parameters</label><input class="input mono" id="stParams" value="${esc(storageCfg.mysql.params)}"></div>
+            ${secretFieldHTML("storage.mysql_password", I18n.t("MySQL password"))}
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn" id="storageReload" type="button">Reload</button>
+          <button class="btn btn--primary" id="storageSave" type="submit">Save and switch</button>
+        </div>
+      </form>
+  </section>`;
+  bindSecretFields(content);
+  const backendSelect = $("#stBackend");
+  const syncBackend = () => {
+    const backend = backendSelect.value;
+    $("#stSqliteGroup").classList.toggle("is-hidden", backend !== "sqlite");
+    $("#stMysqlGroup").classList.toggle("is-hidden", backend !== "mysql");
+  };
+  backendSelect.addEventListener("change", syncBackend);
+  syncBackend();
+  $("#storageReload").addEventListener("click", () => renderSettings(el));
+  $("#storageForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    confirmStorageSwitch(collectStorageConfig(), currentBackend, el);
+  });
+}
+
+/* ---------- git snapshot group ---------- */
+function splitSnapshotRepo(value) {
+  const address = value.trim();
+  const scheme = address.match(/^([a-z][a-z0-9+.-]*:\/\/)/i);
+  const protocol = scheme ? scheme[1].toLowerCase() : "";
+  const ssh = /^[^\s/@:]+@[^\s/:]+:.+/.test(address);
+  return { protocol, address: scheme ? address.slice(scheme[1].length) : address,
+    label: ssh || protocol === "ssh://" ? "SSH" : protocol ? protocol.slice(0,-3).toUpperCase() : /^(\/|\.{1,2}\/|~\/)/.test(address) ? I18n.t("Local") : address ? "HTTPS" : "" };
+}
+
+function snapshotRepoValue(protocol, address) {
+  address = address.trim();
+  if (!address) return "";
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(address)) return address;
+  if (/^[^\s/@:]+@[^\s/:]+:\d+\//.test(address)) return "ssh://" + address;
+  if (/^[^\s/@:]+@[^\s/:]+:.+/.test(address)) return address;
+  if (/^(\/|\.{1,2}\/|~\/)/.test(address)) return address;
+  return (protocol || "https://") + address;
+}
+
+function renderSnapshotGroup(el, content) {
+  const state = settingsPageState || {};
+  const data = state.snapshot, snapshotError = state.snapshotError;
+  if (snapshotError || !data) {
+    content.innerHTML = I18n.html`<div class="notice notice--warn">${svg(ICONS.warn)}<span>Snapshot settings unavailable: ${esc(snapshotError ? snapshotError.message : I18n.t("Unknown error"))}</span></div>`;
+    return;
+  }
+  const cfg = Object.assign({}, SNAPSHOT_DEFAULTS, data.config || {});
+  const repo = splitSnapshotRepo(cfg.repo);
+  const st = data.status || {};
+  const configured = st.configured == null ? !!cfg.repo : !!st.configured;
+  const enabled = st.enabled == null ? !!cfg.enabled : !!st.enabled;
+  const pending = !!st.pending;
+  const lastRun = st.last_run || "";
+  const lastResult = st.last_result || "";
+  content.innerHTML = I18n.html`
+    <section class="section">
+      <div class="section-head"><h2>Snapshot status</h2>
+        <div class="actions">
+          <button class="btn btn--sm" id="snapReload">Refresh status</button>
+          <button class="btn btn--sm btn--primary" id="snapRun" ${configured && !pending ? "" : "disabled"} title="${esc(configured ? I18n.t("Push a Git snapshot now") : I18n.t("Enter a repository URL and save first"))}">Take snapshot</button>
+        </div>
+      </div>
+        <div class="status-strip">
+          <div class="kv"><span>Enabled status</span><span>${enabled ? I18n.html`<span class="badge badge--ok">Enabled</span>` : I18n.html`<span class="badge badge--readonly">Not enabled</span>`}</span></div>
+          <div class="kv"><span>Pending</span><span>${pending ? I18n.html`<span class="badge badge--warn">In progress</span>` : I18n.html`<span class="badge badge--readonly">None</span>`}</span></div>
+          <div class="kv"><span>Last run</span><span>${lastRun ? esc(fmtTime(lastRun)) : "—"}</span></div>
+          <div class="kv snapshot-result"><span>Latest result</span><span>${snapshotResultBadge(lastResult)}</span></div>
+        </div>
+    </section>
+    <section class="section">
+      <div class="section-head"><h2>Snapshot settings</h2></div>
+      <form id="settingsForm" autocomplete="off">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label class="toggle"><input type="checkbox" id="sEnabled" ${cfg.enabled ? "checked" : ""}><span class="track"></span><span class="lbl">Enable Git snapshots</span></label>
+          </div>
+          <div class="field span-2">
+            <label for="sRepo">Git repository URL</label>
+            <div class="repo-address"><span class="repo-protocol mono" id="sRepoProtocol" data-protocol="${esc(repo.protocol)}" aria-label="${esc(I18n.t("Repository URL scheme"))}">${esc(repo.label)}</span><input class="input mono" id="sRepo" value="${esc(repo.address)}"></div>
+          </div>
+          <div class="field"><label for="sBranch">Branch</label><input class="input mono" id="sBranch" value="${esc(cfg.branch)}" placeholder="main"></div>
+          <div class="field"><label for="sInterval">Snapshot interval</label><input class="input mono" id="sInterval" value="${esc(cfg.interval)}"></div>
+          <div class="field"><label for="sAuth">Authentication method</label>
+            <select class="select" id="sAuth">
+              <option value="none" ${cfg.auth === "none" ? "selected" : ""}>No authentication</option>
+              <option value="token_env" ${cfg.auth === "token_env" ? "selected" : ""}>Token</option>
+              <option value="ssh_key" ${cfg.auth === "ssh_key" ? "selected" : ""}>SSH private key</option>
+            </select>
+          </div>
+          <div class="field"><label for="sGitBin">Git executable</label><input class="input mono" id="sGitBin" value="${esc(cfg.git_bin)}"></div>
+          <div class="field"><label for="sSSHKey">SSH private key path</label><input class="input mono" id="sSSHKey" value="${esc(cfg.ssh_key)}"></div>
+          ${secretFieldHTML("snapshot.token", "Git Token")}
+          <div class="field"><label for="sAuthorName">Commit author</label><input class="input" id="sAuthorName" value="${esc(cfg.author_name)}" placeholder="KB Studio"></div>
+          <div class="field"><label for="sAuthorEmail">Commit author email</label><input class="input" id="sAuthorEmail" value="${esc(cfg.author_email)}" placeholder="kb-go@localhost"></div>
+          <div class="field span-2"><label for="sCommitTemplate">Commit message template</label><input class="input mono" id="sCommitTemplate" value="${esc(cfg.commit_template)}"></div>
+          <div class="field span-2">
+            <label class="toggle"><input type="checkbox" id="sFFOnly" ${cfg.ff_only ? "checked" : ""}><span class="track"></span><span class="lbl">Allow fast-forward pushes only</span></label>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn" id="settingsReload" type="button">Reload</button>
+          <button class="btn btn--primary" id="settingsSave" type="submit">Save settings</button>
+        </div>
+      </form>
+    </section>`;
+  bindSecretFields(content);
+  $("#sRepo").addEventListener("input", () => {
+    const input = $("#sRepo"), value = input.value;
+    const tag = $("#sRepoProtocol");
+    const full = snapshotRepoValue(tag.dataset.protocol, value);
+    const parsed = splitSnapshotRepo(full);
+    tag.dataset.protocol = parsed.protocol;
+    tag.textContent = parsed.label;
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(value.trim())) input.value = parsed.address;
+  });
+  $("#sRepo").addEventListener("blur", () => {
+    const input = $("#sRepo");
+    input.value = input.value.trim();
+  });
+  const authSelect = $("#sAuth");
+  const tokenSecretField = content.querySelector('[data-secret-field="snapshot.token"]');
+  const syncAuth = () => {
+    $("#sSSHKey").disabled = authSelect.value !== "ssh_key";
+    $("#sSSHKey").closest(".field").classList.toggle("is-hidden", authSelect.value !== "ssh_key");
+    if (tokenSecretField) tokenSecretField.classList.toggle("is-hidden", authSelect.value !== "token_env");
+  };
+  authSelect.addEventListener("change", syncAuth);
+  syncAuth();
+  $("#snapReload").addEventListener("click", () => renderSettings(el));
+  $("#settingsReload").addEventListener("click", () => renderSettings(el));
+  $("#snapRun").addEventListener("click", async () => {
+    const button = $("#snapRun");
+    button.disabled = true; button.textContent = I18n.t("Taking snapshot…");
+    try {
+      const r = await api("/api/snapshot/run", { method: "POST" });
+      toast(I18n.text`Snapshot: ${I18n.t((r && r.status) || "Done")}`, "ok");
+    } catch (e) { toast(I18n.text`Snapshot failed: ${e.message}`, "err", 5000); }
+    finally { await renderSettings(el); }
+  });
+  $("#settingsForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = $("#settingsSave");
+    button.disabled = true; button.textContent = I18n.t("Saving…");
+    const config = {
+      enabled: $("#sEnabled").checked,
+      repo: snapshotRepoValue($("#sRepoProtocol").dataset.protocol, $("#sRepo").value),
+      branch: $("#sBranch").value.trim() || "main",
+      interval: $("#sInterval").value.trim() || "15m",
+      auth: $("#sAuth").value,
+      git_bin: $("#sGitBin").value.trim() || "git",
+      token_env: cfg.token_env,
+      ssh_key: $("#sSSHKey").value.trim(),
+      author_name: $("#sAuthorName").value.trim(),
+      author_email: $("#sAuthorEmail").value.trim(),
+      commit_template: $("#sCommitTemplate").value.trim(),
+      ff_only: $("#sFFOnly").checked
+    };
+    try {
+      const response = await api("/api/settings/snapshot", { method: "PUT", body: { config, secrets: secretChanges("snapshot"), if_match: settingsRevision() } });
+      runtimeToast(response);
+      await renderSettings(el);
+    } catch (e) {
+      toast(e.message || I18n.t("Save failed"), "err", 5000);
+      button.disabled = false; button.textContent = I18n.t("Save settings");
+    }
+  });
+}
+
+/* ---------- service logs ---------- */
+async function renderLogs(el) {
+  if (!el.isConnected) return;
+  stopRuntimeRefresh();
+  el.classList.add("logs-view");
+  el.innerHTML = `<div class="skeleton" style="height:40px"></div>`;
+  let config, configError;
+  try { config = await api("/api/settings/config", {cache: "no-store"}); }
+  catch (e) { configError = e; }
+  if (!el.isConnected) return;
+  const runtime = config?.runtime;
+  settingsPageState = {config, configError, runtime};
+  settingsDraft = buildSettingsDraft(config?.config);
+  el.innerHTML = `<div id="settingsRuntimeStatus" role="status" aria-live="polite">${settingsRuntimeHTML(runtime)}</div><div class="logs-body"></div>`;
+  await renderConfigGroup(el, el.lastElementChild, "log");
+  if (runtimeApplying(runtime)) scheduleRuntimeRefresh(el);
+}
+
+function renderLogPanel(content) {
+  content.querySelector(".log-config-row").insertAdjacentHTML("afterbegin", I18n.html`
+    <div class="log-toolbar">
+      <select class="select" id="logSource" aria-label="Log source"><option value="service">Service</option><option value="snapshot">External snapshots</option></select>
+      <select class="select" id="logFilter" aria-label="Display level"><option value="">All levels</option><option value="debug">debug</option><option value="info">info</option><option value="warn">warn</option><option value="error">error</option></select>
+      <button class="btn" type="button" id="logRefresh">Refresh</button>
+    </div>`);
+  content.querySelector(".log-page").insertAdjacentHTML("beforeend", `<pre id="logOutput" class="mono log-output"></pre>`);
+  const output = $("#logOutput", content), refresh = $("#logRefresh", content);
+  let sequence = 0;
+  const load = async () => {
+    const request = ++sequence;
+    refresh.disabled = true;
+    try {
+      const query = new URLSearchParams({source: $("#logSource", content).value, level: $("#logFilter", content).value});
+      const data = await api("/api/settings/logs?" + query, {cache:"no-store"});
+      if (!output.isConnected || request !== sequence) return;
+      output.textContent = data.lines.length ? data.lines.join("\n") : I18n.t("No logs");
+      output.scrollTop = output.scrollHeight;
+    } catch(e) {
+      if (output.isConnected && request === sequence) output.textContent = e.message;
+    } finally {
+      if (refresh.isConnected && request === sequence) refresh.disabled = false;
+    }
+  };
+  refresh.onclick = load;
+  ["logSource", "logFilter"].forEach(id => { $("#"+id, content).onchange = load; });
+  load();
+}
+
+/* ---------- generic config sections ---------- */
+async function renderConfigGroup(el, content, section) {
+  clearAllReveals(false);
+  const meta = CONFIG_GROUPS.find(g => g.key === section) || { label: section, title: section };
+  const state = settingsPageState || {};
+  if (state.configError || !state.config) {
+    content.innerHTML = I18n.html`<div class="notice notice--warn">${svg(ICONS.warn)}<span>Configuration unavailable: ${esc(state.configError ? state.configError.message : I18n.t("Unknown error"))}</span></div>`;
+    return;
+  }
+  if(section==="embedding") {
+    try { embeddingProviders=(await memoryUI.modelProviders()).filter(p=>p.embedding_models?.length); }
+    catch(e) { if(content.isConnected)content.textContent=e.message;return; }
+    if(!content.isConnected || settingsActiveGroup !== section)return;
+  }
+  const actions = I18n.html`<div class="form-actions"><button class="btn" type="button" data-config-reload>Reload</button><button class="btn btn--primary" type="submit">Save configuration</button></div>`;
+  content.innerHTML = I18n.html`<section class="section">
+    ${section === "server" ? "" : `<div class="section-head"><h2>${esc(meta.title)}</h2></div>`}
+    <form data-config-form="${section}" autocomplete="off">
+      ${section === "server" ? `<div class="server-config-head"><h2>${esc(meta.title)}</h2>${actions}</div>` : ""}
+      <div class="form-grid${section === "embedding" ? " embedding-settings-fields" : ""}">${configSectionFields(section)}</div>
+      <div class="notice notice--danger config-error" style="display:none"></div>
+      ${section === "server" ? "" : actions}
+    </form>
+  </section>`;
+  if (section === "log") content.innerHTML = I18n.html`<section class="section log-page">
+    <form data-config-form="log" autocomplete="off">
+      <div class="log-config-row"><div class="form-grid">${configSectionFields(section)}</div>${actions}</div>
+      <div class="notice notice--danger config-error" style="display:none"></div>
+    </form>
+  </section>`;
+  if (section === "log") renderLogPanel(content);
+  bindSecretFields(content);
+  const form = content.querySelector("form");
+  if (section === "embedding") {
+    const model = $("#cfgEmbeddingModel", form);
+    const key=form.querySelector('[data-secret-input="embedding.api_key"]');
+    memoryUI.bindModels({purpose:"embedding",provider:$("#cfgEmbeddingProvider",form),model,key,optionBadge:embeddingModelBadge,
+      onModelChange:id=>{
+      if (!Object.hasOwn(EMBEDDING_MODEL_DIMENSIONS, id)) return;
+      const dimension = EMBEDDING_MODEL_DIMENSIONS[id];
+      const dims = $("#cfgEmbeddingDims", form);
+      dims.value = String(dimension);
+      dims.dispatchEvent(new Event("change"));
+      $("#cfgEmbeddingOmitDimensions", form).checked = !id.startsWith("text-embedding-3-");
+      syncConfigGroupDraft(section);
+      },
+      onProviderChange:p=>{
+        secretDrafts.delete("embedding.api_key");
+        key.placeholder="";
+        form.querySelector('[data-secret-eye="embedding.api_key"]').disabled=true;
+        if(p)settingsDraft.embedding.base_url=p.base_url;
+      }
+    }).catch(e=>toast(e.message||I18n.t("Operation failed"),"err"));
+  }
+  form.addEventListener("input", () => syncConfigGroupDraft(section));
+  form.addEventListener("change", () => syncConfigGroupDraft(section));
+  const reload = section === "log" ? renderLogs : renderSettings;
+  form.querySelector("[data-config-reload]").addEventListener("click", () => reload(el));
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveConfigSection(section, event.submitter || form.querySelector("button[type=submit]"), el, reload);
+  });
+}
+async function saveConfigSection(section, button, el, reload) {
+  syncConfigGroupDraft(section);
+  const form = button && button.closest("form");
+  const errorBox = form && form.querySelector(".config-error");
+  if (errorBox) { errorBox.style.display = "none"; errorBox.innerHTML = ""; }
+  const label = button ? button.textContent : I18n.t("Save configuration");
+  if (button) { button.disabled = true; button.textContent = I18n.t("Saving…"); }
+  try {
+    const previousAddress = settingsPageState?.config?.config?.server?.addr;
+    const response = await api("/api/settings/config", { method: "PUT", body: { config: { [section]: JSON.parse(JSON.stringify(settingsDraft[section])) }, secrets: secretChanges(section), if_match: settingsRevision() } });
+    runtimeToast(response);
+    if (section === "server" && response?.runtime?.state === "applied" && previousAddress !== response.config.server.addr) {
+      const address = response.config.server.addr;
+      try {
+        const normalized = address.startsWith(":") ? location.hostname + address : address;
+        const target = new URL(location.protocol + "//" + normalized);
+        if (["0.0.0.0", "[::]"].includes(target.hostname)) target.hostname = location.hostname;
+        if (target.host !== location.host) { location.assign(target.origin + "/admin#/settings"); return; }
+      } catch {}
+    }
+    if (el.isConnected) await reload(el);
+  } catch (e) {
+    toast(e.message || I18n.t("Save failed"), "err", 6000);
+    if (errorBox) {
+      errorBox.style.display = "flex";
+      errorBox.innerHTML = `${svg(ICONS.warn)}<span>${esc(e.message || I18n.t("Save failed"))}</span>`;
+    }
+    if (button && document.contains(button)) { button.disabled = false; button.textContent = label; }
+  }
+}
+
+/* ---------- existing storage switch ---------- */
+function collectStorageConfig() {
+  return {
+    backend: $("#stBackend").value,
+    db_path: $("#stDbPath").value.trim(),
+    mysql: {
+      host: $("#stHost").value.trim(),
+      port: Number($("#stPort").value) || 3306,
+      user: $("#stUser").value.trim(),
+      password_env: settingsPageState.storage.config.mysql?.password_env || "",
+      database: $("#stDatabase").value.trim(),
+      charset: "utf8mb4",
+      params: $("#stParams").value.trim()
+    }
+  };
+}
+
+function confirmStorageSwitch(config, currentBackend, el) {
+  const from = backendLabel(currentBackend), to = backendLabel(config.backend);
+  const same = config.backend === currentBackend;
+  openModal(I18n.html`<div class="modal-head"><h3>${esc(same ? I18n.text`Reinitialize ${to} storage?` : I18n.text`Switch storage to ${to}?`)}</h3><button class="icon-btn x" data-close aria-label="Close">${svg(ICONS.close, 16)}</button></div>
+    <div class="modal-body">
+      <p class="muted" style="margin:0 0 12px;font-size:13px">${same ? esc(I18n.text`The target matches the current backend (${to}). Saving will reopen the database and rebuild its index.`) : I18n.html`The storage backend will switch from <b>${esc(from)}</b> to <b>${esc(to)}</b>. This cannot be undone. Please confirm:`}</p>
+      <ul class="switch-warn">
+        <li>The target database will be opened to <b>overwrite existing KB Studio data in that database</b> (note index, clients, audit records, etc.).</li>
+        <li>The Vault will be used to <b>rebuild the entire index</b>. Search and writes may be briefly unavailable.</li>
+        <li>The administrator account, MCP clients and audit records will be migrated.</li>
+        <li>If embedding is enabled, the service will <b>recalculate vectors</b>, which may incur API charges.</li>
+        <li>Web and MCP will switch to the new backend together.</li>
+      </ul>
+      <div class="notice notice--danger" id="storageSwitchError" style="display:none"></div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-close>Cancel</button><button class="btn btn--primary" id="storageSwitchOk">Confirm switch</button></div>`);
+  const ok = $("#storageSwitchOk");
+  const formBtn = $("#storageSave");
+  ok.onclick = async () => {
+    ok.disabled = true; ok.textContent = I18n.t("Switching…");
+    if (formBtn) { formBtn.disabled = true; formBtn.textContent = I18n.t("Switching…"); }
+    try {
+      const response = await api("/api/settings/storage", { method: "PUT", body: { config, secrets: secretChanges("storage"), if_match: settingsRevision() } });
+      closeModal();
+      runtimeToast(response);
+      await renderSettings(el);
+    } catch (e) {
+      const box = $("#storageSwitchError");
+      if (box) {
+        box.style.display = "flex";
+        box.innerHTML = `${svg(ICONS.warn)}<span>${esc(e.message || I18n.t("Switch failed"))}</span>`;
+      }
+      toast(e.message || I18n.t("Switch failed"), "err", 6000);
+      ok.disabled = false; ok.textContent = I18n.t("Confirm switch");
+      if (formBtn) { formBtn.disabled = false; formBtn.textContent = I18n.t("Save and switch"); }
+    }
+  };
+}
+
+async function renderNotes(el) {
+  return memoryUI.render(el,"notes");
+}
+
+function resolveNoteLink(source, href) {
+  const raw = String(href || "").split(/[?#]/, 1)[0];
+  if (!raw || raw.startsWith("//") || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return "";
+  let segments;
+  try { segments = raw.split("/").map(segment => decodeURIComponent(segment)); }
+  catch { return ""; }
+  if (!/\.md$/i.test(segments.at(-1)) || segments.some(segment => /[\\/\x00]/.test(segment))) return "";
+  const path = raw.startsWith("/") ? [] : String(source || "").split("/").slice(0, -1);
+  for (const segment of segments) {
+    if (!segment || segment === ".") continue;
+    if (segment === "..") {
+      if (!path.length) return "";
+      path.pop();
+    } else {
+      path.push(segment);
+    }
+  }
+  return path.join("/");
+}
+function bindNoteLinks(container, sourcePath) {
+  container.querySelectorAll("a[href]").forEach(link => {
+    if (link.closest(".md-image")) return;
+    const target = resolveNoteLink(sourcePath, link.getAttribute("href"));
+    if (!target) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "md-note-link";
+    button.textContent = link.textContent;
+    button.onclick = () => openNote(target);
+    link.replaceWith(button);
+  });
+}
+
+async function openNote(path, load = () => api("/api/notes/" + encodeURIComponent(path))) {
+  const version = ++noteVersion;
+  openDrawer(I18n.html`<div class="drawer-head"><div><h3>Loading…</h3><div class="faint mono" style="font-size:12px">${esc(path)}</div></div><button class="icon-btn x" data-close aria-label="Close">${svg(ICONS.close, 16)}</button></div><div class="drawer-body"><div class="skeleton" style="height:20px;width:50%"></div><div class="skeleton" style="height:180px;margin-top:14px"></div></div>`);
+  try {
+    const n = await load();
+    if (version !== noteVersion || !scope.active()) return;
+    const content = n.content || "", rendered = KBMarkdown.render(content);
+    const tags = (n.tags || []).map(t => `<span class="badge badge--readonly">#${esc(t)}</span>`).join(" ");
+    openDrawer(I18n.html`<div class="drawer-head"><div style="min-width:0"><h3>${esc(n.title || n.path)}</h3><div class="faint mono" style="font-size:12px;word-break:break-all">${esc(n.path)}</div></div><button class="icon-btn x" data-close aria-label="Close">${svg(ICONS.close, 16)}</button></div>
+      <div class="drawer-body">
+        <div class="drawer-meta">${statusBadge(n.status)}<span class="badge badge--readonly">${esc(n.scope || "—")}</span><span class="badge badge--readonly">${fmtTime(n.mtime)}</span>${tags}</div>
+        <div class="kv"><span>checksum</span><span class="mono">${esc(n.checksum || "—")}</span></div>
+        <div class="drawer-toolbar">
+          <button class="btn btn--sm" id="drawerToggle" aria-pressed="false">View source</button>
+          <span class="spacer"></span>
+          <button class="btn btn--sm" id="copyContent" hidden>Copy source</button>
+          <button class="btn btn--sm" id="copyPath">Copy path</button>
+          <button class="btn btn--sm" id="copySum">Copy checksum</button>
+        </div>
+        <div id="drawerContent"><div class="md-body">${rendered || '<p class="faint">—</p>'}</div></div>
+      </div>`);
+    bindNoteLinks($("#drawerContent"), n.path);
+    let raw = false;
+    $("#drawerToggle").onclick = () => {
+      raw = !raw;
+      $("#drawerContent").innerHTML = raw ? `<pre class="content-pre">${esc(content)}</pre>` : `<div class="md-body">${rendered || '<p class="faint">—</p>'}</div>`;
+      if (!raw) bindNoteLinks($("#drawerContent"), n.path);
+      $("#drawerToggle").textContent = I18n.t(raw ? "View rendered" : "View source");
+      $("#drawerToggle").setAttribute("aria-pressed", String(raw));
+      $("#copyContent").hidden = !raw;
+      $("#drawer").querySelector(".drawer-body").scrollTop = 0;
+    };
+    $("#copyContent").onclick = () => copy(content, I18n.t("Source copied"));
+    $("#copyPath").onclick = () => copy(n.path, I18n.t("Path copied"));
+    $("#copySum").onclick = () => copy(n.checksum || "", I18n.t("Checksum copied"));
+  } catch (e) {
+    if (version !== noteVersion || !scope.active()) return;
+    openDrawer(I18n.html`<div class="drawer-head"><h3>Loading failed</h3><button class="icon-btn x" data-close aria-label="Close">${svg(ICONS.close, 16)}</button></div><div class="drawer-body"><div class="empty">${svg(ICONS.warn)}<div class="s">${esc(e.message)}</div></div></div>`);
+  }
+}
+
+scope.snapshot = () => ({ overviewSection, settingsActiveGroup });
+scope.cleanup(() => { stopRuntimeRefresh(); clearAllReveals(); newClientTokens.clear(); });
+await boot();
+};
+</script>
+</body>
+</html>
