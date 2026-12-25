@@ -53,14 +53,15 @@ type Store struct {
 }
 
 type Note struct {
-	Path     string    `json:"path"`
-	Title    string    `json:"title"`
-	Checksum string    `json:"checksum,omitempty"`
-	MTime    time.Time `json:"mtime"`
-	Status   string    `json:"status"`
-	Scope    string    `json:"scope"`
-	Tags     []string  `json:"tags,omitempty"`
-	Content  string    `json:"content,omitempty"`
+	Path      string    `json:"path"`
+	Title     string    `json:"title"`
+	Checksum  string    `json:"checksum,omitempty"`
+	MTime     time.Time `json:"mtime"`
+	Status    string    `json:"status"`
+	Scope     string    `json:"scope"`
+	UpdatedBy string    `json:"updated_by,omitempty"`
+	Tags      []string  `json:"tags,omitempty"`
+	Content   string    `json:"content,omitempty"`
 }
 
 type SearchResult struct {
@@ -379,6 +380,11 @@ func (s *Store) Get(path string) (Note, error) {
 	note.MTime = time.Unix(0, mtime).UTC()
 	if err := json.Unmarshal([]byte(tagsJSON), &note.Tags); err != nil {
 		return Note{}, err
+	}
+	if meta, err := vault.Parse([]byte(note.Content)); err == nil {
+		if raw, ok := meta.Extra["updated_by"].(string); ok {
+			note.UpdatedBy = vault.NormalizeUpdatedBy(raw)
+		}
 	}
 	return note, nil
 }

@@ -642,10 +642,11 @@ async function openNote(path) {
     if (version !== noteVersion) return;
     const content = n.content || "";
     drawerState = { path: n.path, content, rendered: KBMarkdown.render(content), view: "rendered" };
+    const updaters = (n.updated_by || "").split(" / ").map(s => s.trim()).filter(Boolean).map(u => `<span class="badge badge--readonly">${esc(u)}</span>`).join("");
     const tags = (n.tags || []).map(t => `<span class="badge badge--readonly">#${esc(t)}</span>`).join(" ");
     $("#drawer").innerHTML = I18n.html`<div class="drawer-head"><div style="min-width:0"><h3>${esc(n.title || n.path)}</h3><div style="font-family:var(--mono);font-size:12px;color:var(--faint);word-break:break-all">${esc(n.path)}</div></div><button class="icon-btn x" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <div class="drawer-body">
-        <div class="drawer-meta">${statusBadge(n.status)}<span class="badge badge--readonly">${esc(n.scope || "—")}</span><span class="badge badge--readonly">${fmtTime(n.mtime)}</span>${tags}</div>
+        <div class="drawer-meta">${statusBadge(n.status)}<span class="badge badge--readonly">${esc(n.scope || "—")}</span><span class="badge badge--readonly">${fmtTime(n.mtime)}</span>${updaters}${tags}</div>
         <div class="kv"><span>checksum</span><span>${esc(n.checksum || "—")}</span></div>
         <div class="drawer-toolbar">
           <button class="btn btn--sm" id="drawerToggle" aria-pressed="false" title="${esc(I18n.t("View source"))}">${ICON_VIEW}<span>${esc(I18n.t("View source"))}</span></button>

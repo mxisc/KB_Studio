@@ -21,8 +21,10 @@ type ruleEntry struct {
 }
 
 type fixedRuleCache struct {
-	version string
-	payload string
+	version        string
+	payload        string
+	types          []string
+	clientRulesMD5 string
 }
 
 type FixedRuleDocument struct {
@@ -32,10 +34,12 @@ type FixedRuleDocument struct {
 }
 
 type FixedRuleBundle struct {
-	Version    string              `json:"version"`
-	Payload    string              `json:"payload"`
-	Whitespace string              `json:"whitespace"`
-	Files      []FixedRuleDocument `json:"files,omitempty"`
+	Version        string              `json:"version"`
+	Payload        string              `json:"payload"`
+	Whitespace     string              `json:"whitespace"`
+	Types          []string            `json:"types,omitempty"`
+	ClientRulesMD5 string              `json:"client_rules_md5,omitempty"`
+	Files          []FixedRuleDocument `json:"files,omitempty"`
 }
 
 // FixedRules is the baseline MCP usage protocol, visible to every authorized
@@ -74,25 +78,45 @@ func (s *Store) FixedRules(ctx context.Context) (FixedRuleBundle, error) {
 		Content:  string(agent),
 		Version:  agentVersion,
 	})
-	versions = append(versions, vault.AgentRuleType, presence, agentHash, vault.AgentRulePrecedence)
+	versions = append(versions, vault.AgentRuleType, presence, agentHash, vault.AgentRulePrecedence, "priority-v2")
 	clientFP, hasClientFP := s.ClientRulesFingerprint(ctx)
 	if hasClientFP {
-		versions = append(versions, "CLIENT-RULES-SYNC", clientFP)
+		versions = append(versions, "CLIENT-RULES-MD5", clientFP)
 	}
 	key, err := json.Marshal(versions)
 	if err != nil {
 		return FixedRuleBundle{}, ErrRulesUnavailable
 	}
 	result.Version = fullChecksum(key)
+	result.ClientRulesMD5 = clientFP
 	s.ruleMu.Lock()
 	defer s.ruleMu.Unlock()
 	if s.ruleCache != nil && s.ruleCache.version == result.Version {
 		result.Payload = s.ruleCache.payload
+		result.Types = append([]string(nil), s.ruleCache.types...)
+		result.ClientRulesMD5 = s.ruleCache.clientRulesMD5
 		return result, nil
 	}
-	entries := []ruleEntry{}
+	byType := make(map[string]FixedRuleDocument, len(result.Files))
 	for _, doc := range result.Files {
-		if doc.Type == vault.AgentRuleType && presence == "absent" {
+		byType[doc.Type] = doc
+	}
+	// Emit rule entries in strict priority order:
+	// P0: RULE-PRECEDENCE (+ RETRIEVAL-GUIDANCE inserted in CallerRules)
+	// P1: CONSTRAINTS, STANDARDS
+	// P2: MEMORY-RETRIEVAL, PREFERENCES
+	// P3: AGENT (optional)
+	priorityOrder := []string{"CONSTRAINTS", "STANDARDS", "MEMORY-RETRIEVAL", "PREFERENCES", vault.AgentRuleType}
+	entries := make([]ruleEntry, 0, len(priorityOrder)+1)
+	types := make([]string, 0, len(priorityOrder)+1)
+	entries = append(entries, ruleEntry{"RULE-PRECEDENCE", vault.AgentRulePrecedence})
+	types = append(types, "RULE-PRECEDENCE")
+	for _, kind := range priorityOrder {
+		if kind == vault.AgentRuleType && presence == "absent" {
+			continue
+		}
+		doc, ok := byType[kind]
+		if !ok {
 			continue
 		}
 		text, err := vault.RuleText(doc.Content, mode)
@@ -100,10 +124,7 @@ func (s *Store) FixedRules(ctx context.Context) (FixedRuleBundle, error) {
 			return FixedRuleBundle{}, ErrRulesUnavailable
 		}
 		entries = append(entries, ruleEntry{doc.Type, text})
-	}
-	entries = append(entries, ruleEntry{"RULE-PRECEDENCE", vault.AgentRulePrecedence})
-	if hasClientFP {
-		entries = append(entries, ruleEntry{"CLIENT-RULES-SYNC", vault.ClientRulesSyncInstruction(clientFP)})
+		types = append(types, doc.Type)
 	}
 	var encoded bytes.Buffer
 	encoder := json.NewEncoder(&encoded)
@@ -112,7 +133,13 @@ func (s *Store) FixedRules(ctx context.Context) (FixedRuleBundle, error) {
 		return FixedRuleBundle{}, ErrRulesUnavailable
 	}
 	result.Payload = string(bytes.TrimSuffix(encoded.Bytes(), []byte("\n")))
-	s.ruleCache = &fixedRuleCache{result.Version, result.Payload}
+	result.Types = types
+	s.ruleCache = &fixedRuleCache{
+		version:        result.Version,
+		payload:        result.Payload,
+		types:          append([]string(nil), types...),
+		clientRulesMD5: clientFP,
+	}
 	return result, nil
 }
 

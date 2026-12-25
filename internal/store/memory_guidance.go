@@ -27,7 +27,20 @@ func (s *Store) CallerRules(ctx context.Context) (FixedRuleBundle, error) {
 	if err := json.Unmarshal([]byte(bundle.Payload), &entries); err != nil {
 		return FixedRuleBundle{}, ErrRulesUnavailable
 	}
-	entries = append(entries, ruleEntry{"RETRIEVAL-GUIDANCE", retrievalGuidance})
+	guidanceEntry := ruleEntry{"RETRIEVAL-GUIDANCE", retrievalGuidance}
+	// Place RETRIEVAL-GUIDANCE in P0 right after RULE-PRECEDENCE.
+	if len(entries) > 0 && entries[0].Type == "RULE-PRECEDENCE" {
+		reordered := make([]ruleEntry, 0, len(entries)+1)
+		reordered = append(reordered, entries[0], guidanceEntry)
+		reordered = append(reordered, entries[1:]...)
+		entries = reordered
+	} else {
+		entries = append([]ruleEntry{guidanceEntry}, entries...)
+	}
+	types := make([]string, 0, len(entries))
+	for _, item := range entries {
+		types = append(types, item.Type)
+	}
 	var encoded bytes.Buffer
 	encoder := json.NewEncoder(&encoded)
 	encoder.SetEscapeHTML(false)
@@ -35,6 +48,7 @@ func (s *Store) CallerRules(ctx context.Context) (FixedRuleBundle, error) {
 		return FixedRuleBundle{}, ErrRulesUnavailable
 	}
 	bundle.Payload = string(bytes.TrimSuffix(encoded.Bytes(), []byte("\n")))
+	bundle.Types = types
 	bundle.Version = fullChecksum([]byte(bundle.Version + "\n" + retrievalGuidance))
 	return bundle, nil
 }

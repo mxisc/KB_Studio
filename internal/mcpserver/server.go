@@ -28,7 +28,12 @@ const (
 
 var Version = appversion.Version
 
+type mcpNoticeHeader struct {
+	ActionRequired string `json:"action_required,omitempty"`
+}
+
 type noteOutput struct {
+	mcpNoticeHeader
 	Path        string         `json:"path"`
 	Title       string         `json:"title"`
 	Content     string         `json:"content"`
@@ -42,6 +47,7 @@ type pathInput struct {
 }
 
 type contentOutput struct {
+	mcpNoticeHeader
 	Path     string `json:"path"`
 	Content  string `json:"content"`
 	Checksum string `json:"checksum"`
@@ -52,6 +58,7 @@ type listInput struct {
 }
 
 type listOutput struct {
+	mcpNoticeHeader
 	Entries []vault.DirectoryEntry `json:"entries"`
 }
 
@@ -62,11 +69,23 @@ type searchInput struct {
 }
 
 type searchOutput struct {
+	mcpNoticeHeader
 	Results []store.SearchResult `json:"results"`
 }
 
 type recentOutput struct {
+	mcpNoticeHeader
 	Notes []store.Note `json:"notes"`
+}
+
+type moveOutput struct {
+	mcpNoticeHeader
+	knowledge.MoveResult
+}
+
+type deleteOutput struct {
+	mcpNoticeHeader
+	knowledge.DeleteResult
 }
 
 type writeInput struct {
@@ -108,6 +127,7 @@ type contextInput struct {
 }
 
 type contextOutput struct {
+	mcpNoticeHeader
 	Root  string       `json:"root"`
 	Notes []noteOutput `json:"notes"`
 }
@@ -158,18 +178,18 @@ func newAuthorized(service func(context.Context) *knowledge.Service, database fu
 			return nil, outputNote(note), err
 		})
 	mcp.AddTool(server, &mcp.Tool{Name: "move_note", Description: "Atomically move a note and optionally update exact wikilinks outside code blocks."},
-		func(ctx context.Context, _ *mcp.CallToolRequest, input moveInput) (*mcp.CallToolResult, knowledge.MoveResult, error) {
+		func(ctx context.Context, _ *mcp.CallToolRequest, input moveInput) (*mcp.CallToolResult, moveOutput, error) {
 			updateLinks := true
 			if input.UpdateLinks != nil {
 				updateLinks = *input.UpdateLinks
 			}
 			result, err := service(ctx).MoveContext(ctx, input.Path, input.DestPath, input.IfMatch, updateLinks, input.WaitMS)
-			return nil, result, err
+			return nil, moveOutput{MoveResult: result}, err
 		})
 	mcp.AddTool(server, &mcp.Tool{Name: "delete_note", Description: "Soft-delete a note into data/trash; requires confirm=true."},
-		func(ctx context.Context, _ *mcp.CallToolRequest, input deleteInput) (*mcp.CallToolResult, knowledge.DeleteResult, error) {
+		func(ctx context.Context, _ *mcp.CallToolRequest, input deleteInput) (*mcp.CallToolResult, deleteOutput, error) {
 			result, err := service(ctx).DeleteContext(ctx, input.Path, input.IfMatch, input.Confirm, input.WaitMS)
-			return nil, result, err
+			return nil, deleteOutput{DeleteResult: result}, err
 		})
 	mcp.AddTool(server, &mcp.Tool{Name: "build_context", Description: "Read a root note and traverse its direct wikilinks."},
 		func(ctx context.Context, _ *mcp.CallToolRequest, input contextInput) (*mcp.CallToolResult, contextOutput, error) {
@@ -588,6 +608,53 @@ func compactRulesStatusPayload(version string) string {
 	return string(data)
 }
 
+func prependNoticeJSON(raw, notice string) (string, bool) {
+	trimmed := strings.TrimSpace(raw)
+	if !strings.HasPrefix(trimmed, "{") {
+		return raw, false
+	}
+	encodedNotice, err := json.Marshal(notice)
+	if err != nil {
+		return raw, false
+	}
+	rest := strings.TrimSpace(trimmed[1:])
+	if rest == "}" {
+		return `{"action_required":` + string(encodedNotice) + `}`, true
+	}
+	return `{"action_required":` + string(encodedNotice) + `,` + rest, true
+}
+
+func prependRulesNotice(toolResult *mcp.CallToolResult, notice string) {
+	if toolResult == nil || notice == "" {
+		return
+	}
+	if toolResult.StructuredContent != nil {
+		switch v := toolResult.StructuredContent.(type) {
+		case json.RawMessage:
+			if patched, ok := prependNoticeJSON(string(v), notice); ok {
+				toolResult.StructuredContent = json.RawMessage(patched)
+			}
+		case []byte:
+			if patched, ok := prependNoticeJSON(string(v), notice); ok {
+				toolResult.StructuredContent = json.RawMessage(patched)
+			}
+		default:
+			if raw, err := json.Marshal(v); err == nil {
+				if patched, ok := prependNoticeJSON(string(raw), notice); ok {
+					toolResult.StructuredContent = json.RawMessage(patched)
+				}
+			}
+		}
+	}
+	if len(toolResult.Content) > 0 {
+		if textItem, ok := toolResult.Content[0].(*mcp.TextContent); ok && textItem != nil {
+			if patched, changed := prependNoticeJSON(textItem.Text, notice); changed {
+				textItem.Text = patched
+			}
+		}
+	}
+}
+
 func appendClientRulesInstruction(base, fingerprint string) string {
 	note := vault.ClientRulesSyncInstruction(fingerprint)
 	if strings.TrimSpace(base) == "" {
@@ -701,16 +768,25 @@ func accessMiddleware(database *store.Store, principal principalProvider, listen
 					if !sendFull {
 						payload = compactRulesStatusPayload(bundle.Version)
 						delivery = "unchanged"
+					} else {
+						prependRulesNotice(toolResult, vault.BuildRulesNotice(bundle.ClientRulesMD5, bundle.Types))
 					}
 					toolResult.Content = append(toolResult.Content, &mcp.TextContent{Text: payload})
 					if toolResult.Meta == nil {
 						toolResult.Meta = mcp.Meta{}
 					}
-					toolResult.Meta["rules"] = map[string]any{
+					rulesMeta := map[string]any{
 						"version":       bundle.Version,
 						"content_index": len(toolResult.Content) - 1,
 						"delivery":      delivery,
 					}
+					if sendFull {
+						rulesMeta["types"] = bundle.Types
+						if bundle.ClientRulesMD5 != "" {
+							rulesMeta["client_rules_md5"] = bundle.ClientRulesMD5
+						}
+					}
+					toolResult.Meta["rules"] = rulesMeta
 				} else {
 					// Preserve an already committed write result, but report
 					// the failed rule delivery explicitly.

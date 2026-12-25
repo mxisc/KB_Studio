@@ -1985,10 +1985,11 @@ async function openNote(path, load = () => api("/api/notes/" + encodeURIComponen
     const n = await load();
     if (version !== noteVersion || !scope.active()) return;
     const content = n.content || "", rendered = KBMarkdown.render(content);
+    const updaters = (n.updated_by || "").split(" / ").map(s => s.trim()).filter(Boolean).map(u => `<span class="badge badge--readonly">${esc(u)}</span>`).join("");
     const tags = (n.tags || []).map(t => `<span class="badge badge--readonly">#${esc(t)}</span>`).join(" ");
     openDrawer(I18n.html`<div class="drawer-head"><div style="min-width:0"><h3>${esc(n.title || n.path)}</h3><div class="faint mono" style="font-size:12px;word-break:break-all">${esc(n.path)}</div></div><button class="icon-btn x" data-close aria-label="Close">${svg(ICONS.close, 16)}</button></div>
       <div class="drawer-body">
-        <div class="drawer-meta">${statusBadge(n.status)}<span class="badge badge--readonly">${esc(n.scope || "—")}</span><span class="badge badge--readonly">${fmtTime(n.mtime)}</span>${tags}</div>
+        <div class="drawer-meta">${statusBadge(n.status)}<span class="badge badge--readonly">${esc(n.scope || "—")}</span><span class="badge badge--readonly">${fmtTime(n.mtime)}</span>${updaters}${tags}</div>
         <div class="kv"><span>checksum</span><span class="mono">${esc(n.checksum || "—")}</span></div>
         <div class="drawer-toolbar">
           <button class="btn btn--sm" id="drawerToggle" aria-pressed="false">View source</button>
