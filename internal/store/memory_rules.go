@@ -205,6 +205,19 @@ func (s *Store) SaveRule(ctx context.Context, kind, content, ifMatch string) (Fi
 	return bundle, nil
 }
 
+// ClientRulesFingerprint reads CONNECT.md from the Vault and returns the
+// 8-character MD5 fingerprint of its canonical client global-rule block.
+func (s *Store) ClientRulesFingerprint(ctx context.Context) (string, bool) {
+	if s.memoryLifecycle == nil {
+		return "", false
+	}
+	raw, err := s.memoryLifecycle.root.ReadBounded(vault.ConnectPath, vault.MaxRuleBytes)
+	if err != nil {
+		return "", false
+	}
+	return vault.ClientRulesFingerprint(string(raw))
+}
+
 func (s *Store) ResetRule(ctx context.Context, kind, ifMatch string) (FixedRuleBundle, error) {
 	content, ok := vault.DefaultRule(kind)
 	if !ok {

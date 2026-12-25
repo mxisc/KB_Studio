@@ -85,18 +85,19 @@ type Verification struct {
 // Record contains declared knowledge metadata, not an effective authorization or
 // verification decision. Body is the original Markdown after frontmatter.
 type Record struct {
-	Title    string            `json:"title"`
-	Date     Date              `json:"date"`
-	Updated  Date              `json:"updated"`
-	Status   VerificationState `json:"status"`
-	Scope    ScopeKey          `json:"scope"`
-	ScopeID  ID                `json:"scope_id"`
-	Tags     []string          `json:"tags,omitempty"`
-	RecordID ID                `json:"record_id"`
-	TopicID  ID                `json:"topic_id"`
-	Layer    string            `json:"layer"`
-	Kind     KnowledgeKind     `json:"kind"`
-	Derived  bool              `json:"derived"`
+	Title     string            `json:"title"`
+	Date      Date              `json:"date"`
+	Updated   Date              `json:"updated"`
+	UpdatedBy string            `json:"updated_by,omitempty"`
+	Status    VerificationState `json:"status"`
+	Scope     ScopeKey          `json:"scope"`
+	ScopeID   ID                `json:"scope_id"`
+	Tags      []string          `json:"tags,omitempty"`
+	RecordID  ID                `json:"record_id"`
+	TopicID   ID                `json:"topic_id"`
+	Layer     string            `json:"layer"`
+	Kind      KnowledgeKind     `json:"kind"`
+	Derived   bool              `json:"derived"`
 	Validity
 	Claims       []Claim       `json:"claims,omitempty"`
 	SourceRefs   []SourceRef   `json:"source_refs,omitempty"`
@@ -110,6 +111,9 @@ type Record struct {
 func (r Record) Validate() error {
 	if !validText(r.Title, 1024) || r.Layer != "L5" || r.Derived {
 		return fmt.Errorf("record must be an original titled knowledge record")
+	}
+	if r.UpdatedBy != "" && !validText(r.UpdatedBy, 256) {
+		return fmt.Errorf("invalid updated_by")
 	}
 	for _, id := range []ID{r.RecordID, r.TopicID, r.ScopeID} {
 		if err := id.Validate(); err != nil {

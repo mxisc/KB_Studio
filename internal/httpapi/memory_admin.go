@@ -313,7 +313,11 @@ func (a *API) memoryWriteKnowledge(w http.ResponseWriter, r *http.Request, actor
 		writeMemoryError(w, memory.ErrArgument)
 		return
 	}
-	note, err := state.Service.WriteContext(r.Context(), input.Path, input.Content, &input.IfMatch, false, 2000)
+	actorLabel := "web-admin"
+	if actor.Account.Username != "" {
+		actorLabel = "web-admin (" + actor.Account.Username + ")"
+	}
+	note, err := state.Service.WriteContext(knowledge.WithUpdatedBy(r.Context(), actorLabel), input.Path, input.Content, &input.IfMatch, false, 2000)
 	if err != nil {
 		if failure, ok := err.(*knowledge.Error); ok {
 			writeError(w, failure.Status, failure.Code, failure.Code)

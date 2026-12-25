@@ -840,7 +840,8 @@ async function renderConnection(el) {
   const configuration = (masked) => {
     const server = { url: connectionURL(masked) };
     if (!queryMode() && (info.auth_enabled || tokenValue())) server.headers = { Authorization: "Bearer " + credential(masked) };
-    return JSON.stringify({ mcpServers: { [info.name]: server } }, null, 2);
+    const serverKey = info.server_id || "kb_studio";
+    return JSON.stringify({ mcpServers: { [serverKey]: server } }, null, 2);
   };
   const authentication = (masked) => "Authorization: Bearer " + credential(masked);
   const connectionURL = (masked) => queryMode() ? httpURL + "?token=" + encodeURIComponent(credential(masked)) : httpURL;

@@ -33,6 +33,23 @@ type Service struct {
 	dataDir string
 }
 
+type updatedByContextKey struct{}
+
+// WithUpdatedBy attaches the latest updater label (e.g. client or client / model)
+// so WriteContext and EditContext record it in frontmatter `updated_by`.
+func WithUpdatedBy(ctx context.Context, actor string) context.Context {
+	actor = vault.NormalizeUpdatedBy(actor)
+	if actor == "" {
+		return ctx
+	}
+	return context.WithValue(ctx, updatedByContextKey{}, actor)
+}
+
+func updatedByFromContext(ctx context.Context) string {
+	value, _ := ctx.Value(updatedByContextKey{}).(string)
+	return value
+}
+
 func New(root vault.Root, database *store.Store, manager *locking.Manager, dataDir string) *Service {
 	database.ConfigureLock(manager)
 	return &Service{root: root, store: database, lock: manager, dataDir: dataDir}
@@ -190,7 +207,11 @@ func (s *Service) WriteContext(ctx context.Context, path, content string, ifMatc
 	if !exists && ifMatch != nil {
 		return vault.Note{}, stale("if_match supplied for a note that does not exist")
 	}
-	prepared, err := access.PrepareNoteClassification(ctx, path, []byte(content))
+	rawContent := []byte(content)
+	if actor := updatedByFromContext(ctx); actor != "" {
+		rawContent = vault.SetFrontmatterUpdatedBy(path, rawContent, actor)
+	}
+	prepared, err := access.PrepareNoteClassification(ctx, path, rawContent)
 	if err != nil {
 		return vault.Note{}, classifyAccessError(err)
 	}
@@ -247,7 +268,11 @@ func (s *Service) EditContext(ctx context.Context, path string, replacements []R
 		}
 		updated = strings.ReplaceAll(updated, replacement.Old, replacement.New)
 	}
-	prepared, err := access.PrepareNoteClassification(ctx, path, []byte(updated))
+	rawUpdated := []byte(updated)
+	if actor := updatedByFromContext(ctx); actor != "" {
+		rawUpdated = vault.SetFrontmatterUpdatedBy(path, rawUpdated, actor)
+	}
+	prepared, err := access.PrepareNoteClassification(ctx, path, rawUpdated)
 	if err != nil {
 		return vault.Note{}, classifyAccessError(err)
 	}
