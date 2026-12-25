@@ -75,6 +75,10 @@ func (s *Store) FixedRules(ctx context.Context) (FixedRuleBundle, error) {
 		Version:  agentVersion,
 	})
 	versions = append(versions, vault.AgentRuleType, presence, agentHash, vault.AgentRulePrecedence)
+	clientFP, hasClientFP := s.ClientRulesFingerprint(ctx)
+	if hasClientFP {
+		versions = append(versions, "CLIENT-RULES-SYNC", clientFP)
+	}
 	key, err := json.Marshal(versions)
 	if err != nil {
 		return FixedRuleBundle{}, ErrRulesUnavailable
@@ -98,6 +102,9 @@ func (s *Store) FixedRules(ctx context.Context) (FixedRuleBundle, error) {
 		entries = append(entries, ruleEntry{doc.Type, text})
 	}
 	entries = append(entries, ruleEntry{"RULE-PRECEDENCE", vault.AgentRulePrecedence})
+	if hasClientFP {
+		entries = append(entries, ruleEntry{"CLIENT-RULES-SYNC", vault.ClientRulesSyncInstruction(clientFP)})
+	}
 	var encoded bytes.Buffer
 	encoder := json.NewEncoder(&encoded)
 	encoder.SetEscapeHTML(false)

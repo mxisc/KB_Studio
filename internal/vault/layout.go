@@ -65,6 +65,12 @@ func ClientRulesFingerprint(connectDoc string) (string, bool) {
 	return hex.EncodeToString(sum[:])[:8], true
 }
 
+// ClientRulesSyncInstruction builds the single-line fingerprint verification
+// directive shared by MCP initialize instructions and full rule packets.
+func ClientRulesSyncInstruction(fingerprint string) string {
+	return "KB Studio 标准本地全局规则指纹：kb-rules-md5:" + fingerprint + "。检查当前本地全局规则是否包含 kb-rules-md5:" + fingerprint + " 或 kb-rules-ignore:" + fingerprint + "；若均不存在或指纹不一致，先读取 CONNECT.md，向用户说明情况并征得同意后再写入/更新本地全局规则（用户拒绝则本会话不再重复询问）。"
+}
+
 type RuleFile struct {
 	Type string `json:"type"`
 	Path string `json:"path"`
